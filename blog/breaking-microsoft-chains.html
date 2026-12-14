@@ -118,24 +118,8 @@
       gap: 0.75rem;
     }
     
-    .dolphins-insignia {
-      position: absolute;
-      right: 2rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 180px;
-      height: auto;
-      opacity: 0.95;
-      transition: opacity 0.3s ease;
-    }
     
-    .dolphins-insignia:hover {
-      opacity: 1;
-    }
     
-    header {
-      position: relative;
-    }
     
     .alternatives-list {
       background: rgba(255, 255, 255, 0.03);
@@ -159,10 +143,6 @@
     }
     
     @media (max-width: 768px) {
-      .dolphins-insignia {
-        width: 120px;
-        right: 1rem;
-      }
       
       .blog-content {
         padding: 2rem 1rem;
@@ -173,7 +153,7 @@
 <body>
   <header>
     <div class="container">
-      <a href="../index.html" class="logo" aria-label="Dillan Valor - Home">DILLAN <span>VALOR</span></a>
+      <div class="brand"><a href="../index.html" class="logo" aria-label="Dillan Valor - Home">DILLAN <span>VALOR</span></a><img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" class="brand-mark" width="240" height="79"></div>
       <nav aria-label="Main navigation">
         <a href="../index.html">Home</a>
         <a href="../projects.html">Projects</a>
@@ -182,7 +162,6 @@
         <a href="../index.html#contact">Contact</a>
       </nav>
     </div>
-    <img src="../assets/dolphins.png" alt="Enlisted Submarine Warfare Insignia" class="dolphins-insignia">
   </header>
 
   <main>

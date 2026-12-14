@@ -690,3 +690,9 @@ footer .container {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* Brand lockup: name plus submarine warfare insignia */
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark { height: 26px; width: auto; opacity: 0.9; transition: opacity 0.3s ease; }
+.brand-mark:hover { opacity: 1; }
+@media (max-width: 520px) { .brand-mark { display: none; } }
