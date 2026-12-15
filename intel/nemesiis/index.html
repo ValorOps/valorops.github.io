@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NemesIIS (CVE-2026-142748) brief · Dillan Valor Intel</title>
+  <meta name="description" content="What NemesIIS is, who is exploiting it, what is affected and what to do first. Pre-auth code execution in ASP.NET on IIS, mass-exploited since 9 December 2026.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / NemesIIS</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploitation ongoing</span>
+<h1>NemesIIS: one web request, <em>full code execution</em> on IIS.</h1>
+<p class="lede">An unauthenticated code injection in classic ASP.NET on the .NET Framework, reached through Microsoft IIS. It was patched on 8 December 2026 and mass-exploited within a day, with agentic attack frameworks such as ARTEX doing much of the follow-on work.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v mono" style="font-size:16px">CVE-2026-142748</div></div>
+<div class="fact"><div class="k">CVSS</div><div class="v red">9.8 Critical</div></div>
+<div class="fact"><div class="k">Auth needed</div><div class="v">None</div></div>
+<div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>15 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>NemesIIS is the name Searchlight Cyber gave to <code>CVE-2026-142748</code>, a code injection flaw (CWE-94) in ASP.NET on the .NET Framework. A single crafted HTTP request abuses the old cookieless session feature, where the session ID rides inside the URL, together with path handling that the legacy parser gets wrong. The attacker's text ends up in the step where ASP.NET compiles a page, so it is compiled and run as code inside the IIS worker process, <code>w3wp.exe</code>.</p>
+<p>No login is involved, and a fresh Windows install with IIS and ASP.NET enabled is enough. The stock <code>default.aspx</code> is a valid target, so "we don't host anything important on it" does not help.</p>
+<p><a href="flow/">Step through the attack flow</a> for the full route, from the first request to the attacker's return.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Everyone with a scanner. Proof-of-concept code was public the day after the patch, and exploitation is trivial to automate. Vendors are tracking several separate clusters:</p>
+<ul>
+<li><strong>Mass opportunistic exploitation.</strong> Huntress counted 3,247 affected servers across about 2,945 organizations by 10 December. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
+<li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
+<li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop.</li>
+<li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages.</li>
+</ul>
+</section>
+
+<section>
+<h2>What is affected</h2>
+<ul>
+<li>Windows servers running IIS with classic ASP.NET (.NET Framework) enabled. ASP.NET Core is a separate product.</li>
+<li>The fix ships as a .NET Framework update, separate from the monthly Windows cumulative update. A server can show as current on Windows patches and still be exposed.</li>
+<li>Patched code only takes effect once the app pools or the server restart.</li>
+</ul>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Patch and restart</strong> every internet-facing IIS server with the 8 December .NET Framework update.</li>
+<li><strong>Treat one successful command as a compromise.</strong> A <code>whoami</code> that came back with HTTP 200 means the exploit worked. It is not a harmless probe.</li>
+<li><strong>Rotate the ASP.NET machine keys</strong> and every secret the server held: connection strings, service accounts and cloud credentials.</li>
+<li><strong>Hunt, including the HTTP.sys error logs.</strong> Check <code>C:\Windows\System32\LogFiles\HTTPERR</code> as well as the IIS logs, because HTTP.sys rejects some attempts before IIS logs anything. Look for <code>w3wp.exe</code> starting <code>cmd.exe</code> or PowerShell, new files in web folders, and new scheduled tasks or services.</li>
+<li><strong>Rebuild</strong> any server where an attacker had a shell and the machine key. Patching does not remove a door they already built.</li>
+<li><strong>Check your logs against the <a href="iocs/">indicator tracker</a>.</strong> Paste IPs or hashes into the checker, or export blocklists filtered by confidence.</li>
+</ol>
+<p class="callout">Patching closes the door for the future. It does nothing about anyone already inside, and a stolen machine key works on a fully patched server.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>8 Dec 2026</b>Microsoft discloses and patches CVE-2026-142748.</li>
+<li><b>9 Dec 2026</b>Searchlight Cyber publishes its technical write-up. Public proof of concept, first in-the-wild exploitation reported, CISA adds it to KEV with a 12 December deadline for federal agencies.</li>
+<li><b>10 Dec 2026</b>Huntress counts 3,247 affected servers across about 2,945 organizations.</li>
+<li><b>11 Dec 2026</b>Microsoft publishes hunting guidance and confirms ARTEX use in NemesIIS attacks.</li>
+<li><b>14 Dec 2026</b>ValorOps indicator tracker published: 395 indicators from 14 public sources plus private reports.</li>
+</ul>
+</section>
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator tracker and checker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Check your own servers</h3>
+<ul>
+<li><a href="https://github.com/offseq/nemesiis-check" rel="noopener">OffSeq nemesiis-check</a></li>
+<li><a href="https://github.com/corelight/cve-2026-142748" rel="noopener">Corelight Zeek and Suricata rules</a></li>
+<li><a href="https://cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-020" rel="noopener">CERT-FR IIS log pattern</a></li>
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/" rel="noopener">Microsoft hunting guidance</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" rel="noopener">Microsoft advisory</a></li>
+<li><a href="https://www.slcyber.io/research/nemesiis-writeup" rel="noopener">Searchlight Cyber write-up</a></li>
+<li><a href="https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework" rel="noopener">Tenable FAQ</a></li>
+<li><a href="https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet" rel="noopener">Huntress</a></li>
+<li><a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-responds-to-exploitation-nemesiis/" rel="noopener">CrowdStrike</a></li>
+<li><a href="https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys" rel="noopener">Sophos</a></li>
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/" rel="noopener">Microsoft on ARTEX</a></li>
+<li><a href="https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/" rel="noopener">Datadog Security Labs</a></li>
+<li><a href="https://www.axonius.com/blog/nemesiis-cve-2026-142748-how-to-find-fix-vulnerable-assets" rel="noopener">Axonius</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page. Privately reported indicators carry no attribution.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+</body>
+</html>
