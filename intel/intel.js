@@ -17,6 +17,12 @@
     summary: 'Attacker Microsoft 365 tenants forged mail from 101 brands that passed SPF, DMARC and ARC, signed by Microsoft. Any domain that authorizes Microsoft 365 in SPF could be spoofed.',
     tags: 'microsoft 365 m365 exchange online email spoofing phishing spf dmarc arc dkim inbound connector enhanced filtering guardio softseal adv260002 github',
     links: [['Brief', 'softseal/', true], ['Attack flow', 'softseal/flow/'], ['Indicator tracker', 'softseal/iocs/'], ['CSV', 'softseal/iocs.csv']]
+  }, {
+    slug: 'exchange-owa', short: 'Exchange OWA', title: 'Exchange OWA zero-day', status: 'active',
+    cve: 'CVE-2026-145693', cvss: '9.3', updated: '15 Dec 2026', checked: '15 Dec 2026',
+    summary: 'One crafted email runs script in the reader\'s Outlook Web Access session on on-prem Exchange. Exploited, no patch, mitigation only; Exchange 2016 and 2019 will never be fixed.',
+    tags: 'microsoft exchange server se 2016 2019 owa outlook web access xss cwe-79 spoofing zero-day eems eomt csp m2 cve-2026-42897 ta488 owareaper void blizzard laundry bear proofpoint kev',
+    links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['CSV', 'exchange-owa/iocs.csv']]
   }];
   // status: 'active' = exploitation ongoing, checked daily; 'exploitable' = still exploitable on unpatched
   // systems but no longer actively tracked; 'closed' = no longer a meaningful risk.

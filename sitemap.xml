@@ -42,4 +42,13 @@
   <url>
     <loc>https://valorops.dev/intel/softseal/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/exchange-owa/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/exchange-owa/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/exchange-owa/iocs/</loc>
+  </url>
 </urlset>

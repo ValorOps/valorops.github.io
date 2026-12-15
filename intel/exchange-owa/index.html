@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exchange OWA zero-day CVE-2026-145693 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-145693: an exploited, unpatched OWA flaw where one crafted email runs script in the reader's session. Who is affected, how to apply and verify the mitigation, and what to hunt for.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=3">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / Exchange OWA</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, no patch, mitigation only</span>
+<h1>Exchange OWA zero-day: one email, <em>no patch.</em></h1>
+<p class="lede">An attacker with no account sends a crafted email. When the user opens it in Outlook Web Access, the attacker's script runs in their signed-in session and can read and send mail as them. On-premises Exchange only, and the only defense today is Microsoft's mitigation.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v mono" style="font-size:16px">CVE-2026-145693</div></div>
+<div class="fact"><div class="k">CVSS 3.1</div><div class="v red">9.3</div></div>
+<div class="fact"><div class="k">Patch</div><div class="v red">None yet</div></div>
+<div class="fact"><div class="k">CISA KEV</div><div class="v">Added 7 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="Exchange OWA pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>15 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>CVE-2026-145693 is a cross-site scripting flaw (CWE-79) in Outlook Web Access on on-premises Exchange Server. Microsoft disclosed it on Sunday 6 December, two days before Patch Tuesday, and marks it "Exploitation Detected."</p>
+<p>The attacker only needs to get an email into a mailbox. If the user opens it in OWA "and certain interaction conditions are met," Exchange lets JavaScript from the message run in the user's browser session. Microsoft says the attacker can then "read or send mail as that user." It has not described the trigger, and neither does this brief.</p>
+<p>Microsoft files it as spoofing, with vector <code>AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N</code>. The one thing between it and a 10 is that someone has to open the mail.</p>
+<p><a href="flow/">Step through the attack flow</a> to see what an OWA script flaw like this one was used for last time.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>Exchange Server Subscription Edition (SE), every update level.</strong> The December 2026 SE update (KB5133455, build 15.2.2562.58) does not fix it. Microsoft says the fix is coming "in a future Exchange SE update."</li>
+<li><strong>Exchange 2016 and 2019.</strong> Out of support, and Microsoft says they "should be considered permanently vulnerable." NVD lists 2016 CU1 to CU23 and 2019 CU1 to CU15 as affected. They will never get a fix.</li>
+<li><strong>Hybrid organizations.</strong> Your on-premises servers are in scope if they host mailboxes people read in OWA, or publish OWA to the internet.</li>
+<li><strong>Not affected:</strong> Exchange Online.</li>
+</ul>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Not named. Microsoft has published no indicators of compromise, and CISA's KEV entry names no actor. Microsoft credits a reporter working with Proofpoint.</p>
+<p>The closest reference point is the bug before it. In May, Microsoft disclosed CVE-2026-42897, another exploited OWA cross-site scripting flaw. In July, <a href="https://www.proofpoint.com/us/blog/threat-insight/cleaning-out-inboxes-ta488-comes-outlook-another-half-click-exploit" rel="noopener">Proofpoint reported</a> the Russia-aligned actor TA488 (Void Blizzard, Laundry Bear) using it against US and European government, telecom, finance, hospitality and aerospace targets, with an in-browser implant it calls OWAReaper. Opening the email was enough.</p>
+<p class="callout">Nobody has tied TA488 to CVE-2026-145693. The <a href="iocs/">tracker</a> carries its July indicators as a separate, clearly labeled cluster because the bug class and the mitigation are the same, and they are the only published markers for this kind of OWA compromise.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Confirm the mitigation on every Exchange server.</strong> It is a URL Rewrite rule that adds a Content-Security-Policy header to OWA. On SE at the June 2026 update or later, the Emergency Mitigation (EM) service applies it automatically. Check that <code>Get-ExchangeServer | fl Name,MitigationsApplied,MitigationsBlocked</code> shows <code>M2</code> applied and not blocked, or run <a href="https://aka.ms/ExchangeHealthChecker" rel="noopener">Health Checker</a>.</li>
+<li><strong>If M2 is missing, apply it by script.</strong> Download the current EOMT from <a href="https://aka.ms/UnifiedEOMT" rel="noopener">aka.ms/UnifiedEOMT</a> (a copy from before 7 December is out of date) and run <code>.\EOMT.ps1 -CVE "CVE-2026-145693"</code> in an elevated Exchange Management Shell. Servers older than the June 2026 update need this route.</li>
+<li><strong>Check if you removed the May mitigation.</strong> Microsoft said it could come off after the July update. A server where it did is exposed again until it is back. Microsoft is "simply re-enabling the same mitigation."</li>
+<li><strong>Get OWA out of Internet Explorer mode.</strong> IE does not support CSP, so the mitigation does nothing for OWA opened in IE or Edge IE mode. Take OWA off any enterprise site list.</li>
+<li><strong>Warn the help desk.</strong> With the mitigation on, OWA Print Calendar breaks, inline images may not show, published calendars may return 500, and the <code>OWACalendar.Proxy</code> health set may alert. Don't let anyone roll the rule back to fix them.</li>
+<li><strong>Hunt mailboxes.</strong> Look for inbox rules, mail the user didn't send, unexpected add-ins, and folder permissions granted to the Default user. Start from the day the May mitigation came off, not 6 December.</li>
+</ol>
+<p class="callout">The EM service needs outbound HTTPS to <code>officeclient.microsoft.com</code>, excluded from SSL inspection. Don't block it while you are blocking indicators.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>14 May 2026</b>Microsoft discloses CVE-2026-42897, an exploited OWA XSS flaw, with the CSP mitigation.</li>
+<li><b>Jun to Jul 2026</b>Security updates fix CVE-2026-42897. Microsoft says the mitigation can be removed after the July update.</li>
+<li><b>29 Jul 2026</b>Proofpoint reports TA488 exploiting CVE-2026-42897 with OWAReaper.</li>
+<li><b>6 Dec 2026</b>Microsoft discloses CVE-2026-145693, exploitation detected. The same mitigation goes back out.</li>
+<li><b>7 Dec 2026</b>EM service definition and EOMT updated worldwide. CISA adds the CVE to KEV with a 10 December due date and forensic triage for federal agencies.</li>
+<li><b>8 Dec 2026</b>December Exchange SE update ships without a fix for CVE-2026-145693.</li>
+<li><b>15 Dec 2026</b>ValorOps tracker published. Still no patch.</li>
+</ul>
+</section>
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Mitigate and verify</h3>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/exchange/plan-and-deploy/post-installation-tasks/security-best-practices/exchange-emergency-mitigation-service" rel="noopener">Exchange Emergency Mitigation service</a></li>
+<li><a href="https://microsoft.github.io/CSS-Exchange/Security/EOMT/" rel="noopener">Exchange On-premises Mitigation Tool</a></li>
+<li><a href="https://aka.ms/ExchangeHealthChecker" rel="noopener">Exchange Health Checker</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/new-features/build-numbers-and-release-dates" rel="noopener">Exchange build numbers</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693" rel="noopener">Microsoft CVE-2026-145693 advisory</a></li>
+<li><a href="https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588" rel="noopener">Exchange Team: mitigation guidance</a></li>
+<li><a href="https://techcommunity.microsoft.com/blog/exchange/released-december-2026-exchange-server-security-updates/4579442" rel="noopener">Exchange Team: December 2026 SU</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-145693" rel="noopener">NVD</a></li>
+<li><a href="https://www.proofpoint.com/us/blog/threat-insight/cleaning-out-inboxes-ta488-comes-outlook-another-half-click-exploit" rel="noopener">Proofpoint: TA488 and CVE-2026-42897</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>
