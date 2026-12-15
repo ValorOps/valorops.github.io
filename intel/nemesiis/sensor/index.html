@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../../../intel/intel.css?v=3">
   <link rel="stylesheet" href="../../tracker.css?v=1">
 </head>
-<body data-feed="feed.json" data-tracker="../data.json">
+<body data-feed="https://nemesiis-sensor-feed.dillan-r-valor.workers.dev/feed.json" data-tracker="../data.json">
   <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
   <div class="mesh" aria-hidden="true"><canvas></canvas></div>
   <header class="site">
@@ -46,7 +46,7 @@
 </ul></div>
 <div class="panel tools2"><h2>Use it</h2>
 <p class="finding" style="margin:0 0 6px">Sources marked <b>In tracker</b> were already reported by vendors or privately. New ones are fresh infrastructure worth blocking.</p>
-<div class="exp"><button class="b" id="copyIps">Copy exploit source IPs</button><a class="b lk" href="feed.json" download style="display:inline-flex;align-items:center;font:500 14px var(--sans);min-height:44px;padding:0 14px;border-radius:6px">Download feed JSON</a></div>
+<div class="exp"><button class="b" id="copyIps">Copy exploit source IPs</button><a class="b lk" id="feedLink" href="feed.json" download style="display:inline-flex;align-items:center;font:500 14px var(--sans);min-height:44px;padding:0 14px;border-radius:6px">Download feed JSON</a></div>
 <p class="finding">The sensor never attacks back. Source IPs come from the connection itself and can be VPNs or hijacked hosts, so treat them as indicators, not attribution.</p></div>
 </section>
 <section id="tbl" hidden>
@@ -64,7 +64,7 @@
       <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
     </div>
   </footer>
-  <script src="sensor.js?v=1" defer></script>
+  <script src="sensor.js?v=2" defer></script>
   <script src="../../../assets/site.js?v=3" defer></script>
 </body>
 </html>
