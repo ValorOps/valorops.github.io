@@ -1,0 +1,7 @@
+{
+  "status": "standby",
+  "updated": "2026-12-15T23:30:00Z",
+  "since": null,
+  "emulates": "IIS 10 with classic ASP.NET 4.8 (NemesIIS-vulnerable surface)",
+  "events": []
+}

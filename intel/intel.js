@@ -4,7 +4,7 @@
     cve: 'CVE-2026-142748', cvss: '9.8', updated: '15 Dec 2026', checked: '15 Dec 2026',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent',
-    links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['CSV', 'nemesiis/iocs.csv']]
+    links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', 'nemesiis/sensor/'], ['CSV', 'nemesiis/iocs.csv']]
   }, {
     slug: 'fortimanager', short: 'FortiManager', title: 'FortiManager authentication bypass', status: 'active',
     cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026', checked: '15 Dec 2026',
