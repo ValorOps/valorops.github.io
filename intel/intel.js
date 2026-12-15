@@ -52,9 +52,11 @@
   const eb = $('nowTracking');
   if (eb) {
     const act = CAMPAIGNS.filter(c => c.status === 'active'), ex = CAMPAIGNS.filter(c => c.status === 'exploitable');
-    const names = l => l.map(c => `<b>${esc(c.short || c.title)}</b>`).join(l.length > 2 ? ', ' : ' and ');
-    eb.innerHTML = (act.length ? `Now tracking ${act.length} active attack${act.length > 1 ? 's' : ''}: ${names(act)}` : 'No attacks under active tracking right now')
-      + (ex.length ? `. ${ex.length} more still exploitable` : '');
+    const last = act.map(c => c.checked).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
+    const n = (k, w) => `<b>${k}</b> ${w}${k === 1 ? '' : 's'}`;
+    eb.innerHTML = (act.length ? n(act.length, 'active attack') : 'No active attacks')
+      + (ex.length ? `<span class="sep">·</span><b>${ex.length}</b> still exploitable` : '')
+      + (last ? `<span class="sep">·</span>checked ${esc(last.replace(/ \d{4}$/, ''))}` : '');
   }
   let shown = CAMPAIGNS;
   function render() {
