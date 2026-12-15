@@ -17,10 +17,10 @@ function bars(el,data,key,cls,max){
 function kpis(){
   const pub=D.filter(r=>r.o==='P'),int=D.filter(r=>r.o==='I');
   const corr=int.filter(r=>r.m).length;
-  const artex=D.filter(r=>r.k==='ARTEX').length;
+  const B=document.body.dataset,focus=B.focus?D.filter(r=>r.k===B.focus).length:null;
   const hi=D.filter(r=>r.f==='High').length;
   const multi=new Set(D.filter(r=>r.n>1).map(r=>r.key)).size;
-  const items=[[D.length,'Indicators tracked'],[hi,'High confidence'],[multi,'Corroborated by 2+ sources'],[artex,'Tied to ARTEX'],[new Set(pub.map(r=>r.s)).size,'Public sources']];
+  const items=[[D.length,'Indicators tracked'],[hi,'High confidence'],[multi,'Corroborated by 2+ sources'],...(focus!==null?[[focus,B.focusLabel||('Tied to '+B.focus)]]:[]),[new Set(pub.map(r=>r.s)).size,'Public sources']];
   let h=items.map(([n,l])=>`<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
   if(int.length)h+=`<div class="kpi"><div class="n">${corr}/${int.length}</div><div class="l">Privately reported indicators also in public reporting</div><div class="gauge"><i style="width:${(corr/int.length*100).toFixed(0)}%"></i></div></div>`;
   $('kpis').innerHTML=h;
@@ -108,7 +108,7 @@ $('moreBtn').onclick=()=>{shown+=PAGE;render()};
 $('copyCsv').onclick=()=>copy(csv(),`Copied ${view.length} rows`);
 async function load(){
   try{
-    const res=await fetch('../data.json');D=await res.json();
+    const res=await fetch(document.body.dataset.src||'../data.json');D=await res.json();
   }catch(e){$('rows').innerHTML='<tr><td colspan="6">The indicator data could not be loaded. Reload the page to try again.</td></tr>';return}
   const bySrc=new Map();
   D.forEach(r=>{const k=r.t==='ip_port'?host(r.v):norm(r.v);r.key=k;if(!bySrc.has(k))bySrc.set(k,new Set());bySrc.get(k).add(r.s);(r.ms||[]).forEach(x=>bySrc.get(k).add(x));
@@ -117,6 +117,7 @@ async function load(){
   const S=new Map();D.forEach(r=>{if(r.o==='P'&&r.u&&!S.has(r.s))S.set(r.s,r.u)});
   $('srcCount').textContent=`${S.size} public sources`;
   $('srcList').innerHTML=[...S].map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('');
+  if(D.length<25){const p=document.querySelector('.panels');if(p)p.hidden=true}
   kpis();panels();filters();apply();
 }
 load();

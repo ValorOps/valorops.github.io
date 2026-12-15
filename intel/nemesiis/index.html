@@ -81,11 +81,18 @@
 </section>
 
 <section>
+<h2>Also patch: CVE-2026-105519</h2>
+<p>On 10 December Microsoft shipped an out-of-band Windows update for a second exploited IIS flaw, <code>CVE-2026-105519</code> (CVSS 8.1). It is a path equivalence bug that lets an unauthenticated attacker get past access rules in apps that use ASP.NET Forms authentication with configuration-based restrictions. CISA added it to KEV the same day. Microsoft has not published attack details.</p>
+<p>The two fixes ship separately. The 10 December Windows update covers CVE-2026-105519 (and the iis2bleed fix, CVE-2026-145705), but not NemesIIS, which needs the 8 December .NET Framework update. A server needs both, plus a restart.</p>
+</section>
+
+<section>
 <h2>Timeline</h2>
 <ul class="timeline">
 <li><b>8 Dec 2026</b>Microsoft discloses and patches CVE-2026-142748.</li>
 <li><b>9 Dec 2026</b>Searchlight Cyber publishes its technical write-up. Public proof of concept, first in-the-wild exploitation reported, CISA adds it to KEV with a 12 December deadline for federal agencies.</li>
 <li><b>10 Dec 2026</b>Huntress counts 3,247 affected servers across about 2,945 organizations.</li>
+<li><b>10 Dec 2026</b>Microsoft patches a second exploited IIS flaw, CVE-2026-105519, out of band. CISA adds it to KEV.</li>
 <li><b>11 Dec 2026</b>Microsoft publishes hunting guidance and confirms ARTEX use in NemesIIS attacks.</li>
 <li><b>14 Dec 2026</b>ValorOps indicator tracker published: 395 indicators from 14 public sources plus private reports.</li>
 </ul>
@@ -122,6 +129,7 @@
 <li><a href="https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys" rel="noopener">Sophos</a></li>
 <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/" rel="noopener">Microsoft on ARTEX</a></li>
 <li><a href="https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/" rel="noopener">Datadog Security Labs</a></li>
+<li><a href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519" rel="noopener">Microsoft on CVE-2026-105519</a></li>
 <li><a href="https://www.axonius.com/blog/nemesiis-cve-2026-142748-how-to-find-fix-vulnerable-assets" rel="noopener">Axonius</a></li>
 </ul>
 </div>

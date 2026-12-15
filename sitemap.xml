@@ -24,4 +24,13 @@
   <url>
     <loc>https://valorops.dev/intel/nemesiis/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortimanager/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortimanager/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortimanager/iocs/</loc>
+  </url>
 </urlset>
