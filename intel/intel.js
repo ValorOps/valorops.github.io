@@ -11,6 +11,12 @@
     summary: 'No-login code execution on the console that manages FortiGate fleets. Exploited on FortiManager 8.0.1 to 8.0.2 and 7.6.8; fixed in 8.0.3 and 7.6.9.',
     tags: 'fortinet fortimanager fortianalyzer fortigate firewall auth bypass cwe-287 msp a_auth_keys',
     links: [['Brief', 'fortimanager/', true], ['Attack flow', 'fortimanager/flow/'], ['Indicator tracker', 'fortimanager/iocs/'], ['CSV', 'fortimanager/iocs.csv']]
+  }, {
+    slug: 'softseal', short: 'SoftSeal', title: 'SoftSeal: Microsoft 365 email spoofing', status: 'active',
+    cve: 'ADV260002', cvss: '', updated: '15 Dec 2026', checked: '15 Dec 2026',
+    summary: 'Attacker Microsoft 365 tenants forged mail from 101 brands that passed SPF, DMARC and ARC, signed by Microsoft. Any domain that authorizes Microsoft 365 in SPF could be spoofed.',
+    tags: 'microsoft 365 m365 exchange online email spoofing phishing spf dmarc arc dkim inbound connector enhanced filtering guardio softseal adv260002 github',
+    links: [['Brief', 'softseal/', true], ['Attack flow', 'softseal/flow/'], ['Indicator tracker', 'softseal/iocs/'], ['CSV', 'softseal/iocs.csv']]
   }];
   // status: 'active' = exploitation ongoing, checked daily; 'exploitable' = still exploitable on unpatched
   // systems but no longer actively tracked; 'closed' = no longer a meaningful risk.
@@ -20,7 +26,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = v => String(v || '').trim().toLowerCase().replace(/\[\.\]|\(\.\)/g, '.').replace(/^hxxp/, 'http');
   const host = v => norm(v).replace(/^https?:\/\//, '').split(/[/:?]/)[0];
-  const isIoc = t => /^\d{1,3}(\.\d{1,3}){3}(:\d+)?$|^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$|^https?:\/\//.test(t);
+  const isIoc = t => /^\d{1,3}(\.\d{1,3}){3}(:\d+)?$|^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$|^https?:\/\/|^([a-z0-9-]+\.)+[a-z]{2,}$/.test(t);
   let idx = null, active = 0;
   const out = $('out'), q = $('q');
 
@@ -39,7 +45,7 @@
   function rowHtml(c, i) {
     return `<a class="row${i === active ? ' on' : ''}" href="${esc(c.links[0][1])}" data-i="${i}">
       <span class="ico">${icon}</span>
-      <span><span class="rt">${esc(c.title)}</span><span class="rs" style="display:block"><code>${esc(c.cve)}</code> · CVSS ${esc(c.cvss)} · updated ${esc(c.updated)}${c.checked ? ` · checked ${esc(c.checked)}` : ''}</span><span class="rs" style="display:block">${esc(c.summary)}</span></span>
+      <span><span class="rt">${esc(c.title)}</span><span class="rs" style="display:block"><code>${esc(c.cve)}</code>${c.cvss ? ` · CVSS ${esc(c.cvss)}` : ''} · updated ${esc(c.updated)}${c.checked ? ` · checked ${esc(c.checked)}` : ''}</span><span class="rs" style="display:block">${esc(c.summary)}</span></span>
       <span class="chip ${CHIP[c.status] || 'closed'}">${esc(LABEL[c.status] || c.status)}</span></a>
       <div class="links">${c.links.map(([l, h, p]) => `<a class="lk${p ? ' p' : ''}" href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`;
   }

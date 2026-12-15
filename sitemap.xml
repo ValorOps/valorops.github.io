@@ -33,4 +33,13 @@
   <url>
     <loc>https://valorops.dev/intel/fortimanager/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/softseal/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/softseal/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/softseal/iocs/</loc>
+  </url>
 </urlset>

@@ -38,12 +38,16 @@ header.site nav a.alert[aria-current]{color:var(--ink)}
 /* Backdrop: grain, fading grid, drifting glow */
 .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--canvas)}
 .bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 25%,transparent 82%);mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 25%,transparent 82%)}
-.bg .glow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.5;will-change:transform}
+.bg .glow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(40px);opacity:.85;will-change:transform}
 .bg .g1{background:radial-gradient(circle,rgba(212,175,55,.16),transparent 60%);top:-30vmax;right:-20vmax;animation:drift1 38s ease-in-out infinite alternate}
 .bg .g2{background:radial-gradient(circle,rgba(70,110,140,.16),transparent 60%);bottom:-40vmax;left:-25vmax;animation:drift2 46s ease-in-out infinite alternate}
 @keyframes drift1{to{transform:translate(-8vmax,10vmax) scale(1.08)}}
 @keyframes drift2{to{transform:translate(10vmax,-8vmax) scale(1.1)}}
-.bg .grain{position:absolute;inset:-50%;background:url(noise.svg);opacity:.12;mix-blend-mode:overlay}
+.bg .grain{position:absolute;inset:-50%;background:url(noise.svg);opacity:.12;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-2%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+/* Threat mesh from the main site (drawn by assets/site.js) */
+.mesh{position:absolute;left:0;right:0;top:0;height:min(100svh,920px);z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.mesh canvas{display:block;width:100%;height:100%}
 
 /* Sonar ping */
 .sonar{position:absolute;left:50%;top:50%;width:0;height:0;z-index:-1;pointer-events:none}
@@ -144,4 +148,4 @@ footer.site .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:
 footer.site a{color:var(--mute);text-decoration:none}footer.site a:hover{color:var(--gold)}
 footer.site .f-links{display:flex;flex-wrap:wrap;gap:6px 18px}
 
-@media(prefers-reduced-motion:reduce){.dot{animation:none}.bg .glow{animation:none}.sonar i{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.bg .glow,.bg .grain{animation:none}.sonar i{animation:none;opacity:0}}
