@@ -52,9 +52,10 @@
 <h2>Who is exploiting it</h2>
 <p>Everyone with a scanner. Proof-of-concept code was public the day after the patch, and exploitation is trivial to automate. Vendors are tracking several separate clusters:</p>
 <ul>
-<li><strong>Mass opportunistic exploitation.</strong> Huntress counted 3,247 affected servers across about 2,945 organizations by 10 December. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
+<li><strong>Mass opportunistic exploitation.</strong> Huntress counted at least 3,395 affected servers across about 3,066 organizations by 12 December. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
 <li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
-<li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop.</li>
+<li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch told BleepingComputer that an attacker likely using ARTEX compromised 81 US government servers in under 13 hours.</li>
+<li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
 <li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages.</li>
 </ul>
 </section>
@@ -95,7 +96,10 @@
 <li><b>10 Dec 2026</b>Huntress counts 3,247 affected servers across about 2,945 organizations.</li>
 <li><b>10 Dec 2026</b>Microsoft patches a second exploited IIS flaw, CVE-2026-105519, out of band. CISA adds it to KEV.</li>
 <li><b>11 Dec 2026</b>Microsoft publishes hunting guidance and confirms ARTEX use in NemesIIS attacks.</li>
+<li><b>12 Dec 2026</b>Huntress raises its count to at least 3,395 affected servers across about 3,066 organizations.</li>
+<li><b>14 Dec 2026</b>ESET reports NemesIIS Autohunt, a worm that finds and exploits IIS servers on its own.</li>
 <li><b>14 Dec 2026</b>ValorOps indicator tracker published: 395 indicators from 14 public sources plus private reports.</li>
+<li><b>15 Dec 2026</b>Tracker updated to 438 indicators. Added the Autohunt worm hosts from ESET, the TdAgent backdoor chain from Arctic Wolf, and two exploit source IPs from a SecurityHQ case.</li>
 </ul>
 </section>
 </article>
@@ -132,6 +136,10 @@
 <li><a href="https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/" rel="noopener">Datadog Security Labs</a></li>
 <li><a href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519" rel="noopener">Microsoft on CVE-2026-105519</a></li>
 <li><a href="https://www.axonius.com/blog/nemesiis-cve-2026-142748-how-to-find-fix-vulnerable-assets" rel="noopener">Axonius</a></li>
+<li><a href="https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/" rel="noopener">Arctic Wolf</a></li>
+<li><a href="https://www.securityhq.com/adversary-labs/nemesiis-exploited-in-the-wild-analysis-of-an-iis-compromise/" rel="noopener">SecurityHQ case study</a></li>
+<li><a href="https://securityaffairs.com/205607/hacking/eset-identified-a-self-spreading-worm-that-exploits-the-nemesiis-vulnerability.html" rel="noopener">ESET worm report (Security Affairs)</a></li>
+<li><a href="https://bleepingcomputer.com/news/security/hackers-automate-nemesiis-exploitation-with-self-spreading-malware" rel="noopener">BleepingComputer on the worm</a></li>
 </ul>
 </div>
 </aside>
