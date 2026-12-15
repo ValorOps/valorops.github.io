@@ -1,17 +1,21 @@
 (() => {
   const CAMPAIGNS = [{
-    slug: 'nemesiis', title: 'NemesIIS and ARTEX', status: 'active', statusLabel: 'Active',
-    cve: 'CVE-2026-142748', cvss: '9.8', updated: '15 Dec 2026',
+    slug: 'nemesiis', short: 'NemesIIS', title: 'NemesIIS and ARTEX', status: 'active',
+    cve: 'CVE-2026-142748', cvss: '9.8', updated: '15 Dec 2026', checked: '15 Dec 2026',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato',
     links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['CSV', 'nemesiis/iocs.csv']]
   }, {
-    slug: 'fortimanager', title: 'FortiManager authentication bypass', status: 'active', statusLabel: 'Active',
-    cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026',
+    slug: 'fortimanager', short: 'FortiManager', title: 'FortiManager authentication bypass', status: 'active',
+    cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026', checked: '15 Dec 2026',
     summary: 'No-login code execution on the console that manages FortiGate fleets. Exploited on FortiManager 8.0.1 to 8.0.2 and 7.6.8; fixed in 8.0.3 and 7.6.9.',
     tags: 'fortinet fortimanager fortianalyzer fortigate firewall auth bypass cwe-287 msp a_auth_keys',
     links: [['Brief', 'fortimanager/', true], ['Attack flow', 'fortimanager/flow/'], ['Indicator tracker', 'fortimanager/iocs/'], ['CSV', 'fortimanager/iocs.csv']]
   }];
+  // status: 'active' = exploitation ongoing, checked daily; 'exploitable' = still exploitable on unpatched
+  // systems but no longer actively tracked; 'closed' = no longer a meaningful risk.
+  const CHIP = { active: 'active', exploitable: 'mon', closed: 'closed' };
+  const LABEL = { active: 'Active', exploitable: 'Still exploitable', closed: 'Closed' };
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = v => String(v || '').trim().toLowerCase().replace(/\[\.\]|\(\.\)/g, '.').replace(/^hxxp/, 'http');
@@ -35,9 +39,16 @@
   function rowHtml(c, i) {
     return `<a class="row${i === active ? ' on' : ''}" href="${esc(c.links[0][1])}" data-i="${i}">
       <span class="ico">${icon}</span>
-      <span><span class="rt">${esc(c.title)}</span><span class="rs" style="display:block"><code>${esc(c.cve)}</code> · CVSS ${esc(c.cvss)} · updated ${esc(c.updated)}</span><span class="rs" style="display:block">${esc(c.summary)}</span></span>
-      <span class="chip ${c.status === 'active' ? 'active' : c.status === 'monitoring' ? 'mon' : 'closed'}">${esc(c.statusLabel)}</span></a>
+      <span><span class="rt">${esc(c.title)}</span><span class="rs" style="display:block"><code>${esc(c.cve)}</code> · CVSS ${esc(c.cvss)} · updated ${esc(c.updated)}${c.checked ? ` · checked ${esc(c.checked)}` : ''}</span><span class="rs" style="display:block">${esc(c.summary)}</span></span>
+      <span class="chip ${CHIP[c.status] || 'closed'}">${esc(LABEL[c.status] || c.status)}</span></a>
       <div class="links">${c.links.map(([l, h, p]) => `<a class="lk${p ? ' p' : ''}" href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`;
+  }
+  const eb = $('nowTracking');
+  if (eb) {
+    const act = CAMPAIGNS.filter(c => c.status === 'active'), ex = CAMPAIGNS.filter(c => c.status === 'exploitable');
+    const names = l => l.map(c => `<b>${esc(c.short || c.title)}</b>`).join(l.length > 2 ? ', ' : ' and ');
+    eb.innerHTML = (act.length ? `Now tracking ${act.length} active attack${act.length > 1 ? 's' : ''}: ${names(act)}` : 'No attacks under active tracking right now')
+      + (ex.length ? `. ${ex.length} more still exploitable` : '');
   }
   let shown = CAMPAIGNS;
   function render() {
