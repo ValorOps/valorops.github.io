@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoftSeal Microsoft 365 email spoofing brief · Dillan Valor Intel</title>
+  <meta name="description" content="How attackers used Microsoft 365 to forge mail from 101 brands that passed SPF, DMARC and ARC, who is affected and what to do first.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=2">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / SoftSeal</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, fix live, variants watched</span>
+<h1>SoftSeal: forged mail from real brands, <em>signed by Microsoft.</em></h1>
+<p class="lede">Attackers used their own free Microsoft 365 tenant to send phishing as GitHub, Cisco, Hilton and 98 other brands, from the brands' real addresses. Microsoft's own servers vouched for the forgeries, so the mail passed SPF, DMARC and ARC and landed in the inbox.</p>
+<div class="facts">
+<div class="fact"><div class="k">Advisory</div><div class="v mono" style="font-size:16px">ADV260002</div></div>
+<div class="fact"><div class="k">CVE</div><div class="v">None assigned</div></div>
+<div class="fact"><div class="k">Brands forged</div><div class="v red">101</div></div>
+<div class="fact"><div class="k">Domains exposed</div><div class="v">1 in 6 of top 10K</div></div>
+</div>
+<nav class="tabs" aria-label="SoftSeal pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>15 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>SoftSeal is Guardio's name for a phishing campaign, and the flaw behind it, that ran from October to 6 December 2026. Nobody broke into the brands. The attackers chained four standard Microsoft 365 features, and each one trusted the step before it without checking who owned the sender domain.</p>
+<p>The result was mail that claimed to be <code>noreply@github.com</code>, came out of Microsoft's shared outbound servers, and carried a genuine Microsoft ARC seal saying SPF and DMARC had passed. Gmail and other receivers agreed, because the brand's own SPF record authorizes Microsoft 365.</p>
+<p>Microsoft tracks it as advisory <code>ADV260002</code>, rated Defense in Depth, with no CVE. The fix lives in Microsoft's cloud, so there is nothing to install.</p>
+<p><a href="flow/">Step through the attack flow</a> to see each link in the chain.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>Any domain whose SPF record includes <code>spf.protection.outlook.com</code></strong> could be forged this way. Guardio counts about 1 in 6 of the world's top 10,000 domains. If your company uses Microsoft 365 for mail, that is probably you.</li>
+<li><strong>Anyone who reads email.</strong> The forged mail went to Gmail and other providers with no warning, so the people at risk are your users, customers and vendors, not only your mail admins.</li>
+<li><strong>Your tenant was not breached.</strong> The mail came from the attackers' tenants. It does not show up in the spoofed company's own Microsoft 365 logs, and Microsoft found no access to customer tenants, mailboxes or data.</li>
+<li><strong>Brands named so far</strong> include GitHub, Cisco, Accenture, Hilton, American Airlines, UBS, Lenovo, Marriott, Tesco and H&amp;M. Lures included "your merge has conflicts" from GitHub and "your card was blocked" from banks.</li>
+</ul>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Unnamed. Guardio saw over 50,000 of the emails in two months and estimates tens of millions sent in total, reaching over 10 million people. In its last 30 days the campaign sent 40,000+ emails across 76 brands. It went silent on 6 December when Microsoft's fix went live, and Microsoft has taken down the attacker tenants.</p>
+<p>One tenant named in Guardio's samples is <code>UNICEFUSA11.onmicrosoft.com</code>, registered to look like UNICEF USA. It has no link to UNICEF.</p>
+<p class="callout">Microsoft says it is watching for variations, and Guardio reproduced the technique on free trial tenants. Treat the fix as containment of this pattern, not the end of tenant-based spoofing.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Turn on DKIM signing</strong> for every domain and subdomain you send from, including on-premises servers and third-party senders. Microsoft's advisory leads with this.</li>
+<li><strong>Move DMARC to quarantine or reject</strong> once your real mail sources pass. A <code>p=none</code> policy tells receivers to deliver mail that fails.</li>
+<li><strong>Read your DMARC aggregate reports</strong> for October to December. Mail that claims your domain from Microsoft outbound IPs you don't recognize is the trace this campaign leaves for the spoofed brand.</li>
+<li><strong>Hunt in received mail.</strong> Look for an <code>X-Forefront-Antispam-Report</code> where the <code>H:</code> IP differs from <code>CIP:</code>, together with <code>SFP:1501</code>, and an <code>X-OriginatorOrg</code> tenant that has nothing to do with the <code>From:</code> domain. The <a href="iocs/">tracker</a> lists each marker.</li>
+<li><strong>Audit your own inbound connectors.</strong> An <code>OnPremises</code> connector with <code>SenderDomains *</code> and <code>EFSkipLastIP</code> on is the setup the attackers used. Skip only IPs of systems that really handle your mail first. Microsoft is not asking anyone to turn Enhanced Filtering off.</li>
+<li><strong>Warn your users.</strong> A correct sender address is no longer proof. Teach them to open GitHub, bank and travel sites by typing the address, not by clicking the mail.</li>
+</ol>
+<p class="callout">Don't block <code>166.78.71.131</code>. It appears in the forged headers, but it is GitHub's real mail IP, copied from GitHub's SPF record.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>Oct 2026</b>Campaign starts. Forged mail from 101 brands begins landing in inboxes.</li>
+<li><b>9 Nov 2026</b>Guardio reports the technique to Microsoft (MSRC case 179287).</li>
+<li><b>5 Dec 2026</b>Microsoft confirms the issue.</li>
+<li><b>6 Dec 2026</b>Microsoft deploys an out-of-band containment rule worldwide in Defender for Office 365. The campaign goes silent.</li>
+<li><b>10 Dec 2026</b>Microsoft publishes advisory ADV260002.</li>
+<li><b>14 Dec 2026</b>Guardio publishes its SoftSeal report. BleepingComputer and The Hacker News cover it.</li>
+<li><b>15 Dec 2026</b>ValorOps tracker published.</li>
+</ul>
+</section>
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Protect your domains</h3>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure" rel="noopener">Set up DKIM in Microsoft 365</a></li>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure" rel="noopener">Set up DMARC in Microsoft 365</a></li>
+<li><a href="https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/enhanced-filtering-for-connectors" rel="noopener">Enhanced Filtering for Connectors</a></li>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/connectors-detect-respond-to-compromise" rel="noopener">Respond to a compromised connector</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://msrc.microsoft.com/update-guide/vulnerability/ADV260002" rel="noopener">Microsoft ADV260002</a></li>
+<li><a href="https://guard.io/labs/softseal---microsoft-365-flaw-let-attackers-forge-emails-from-major-brands" rel="noopener">Guardio SoftSeal report</a></li>
+<li><a href="https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/" rel="noopener">BleepingComputer</a></li>
+<li><a href="https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html" rel="noopener">The Hacker News</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>
