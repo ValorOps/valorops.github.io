@@ -1,5 +1,5 @@
-// Live NemesIIS honeypot feed. Reads the JSON named in <body data-feed>, which the
-// sensor pipeline publishes. Event shape:
+// Live NemesIIS honeypot feed. Reads the JSON named in <body data-feed>: the
+// nemesiis-sensor-feed Cloudflare Worker. Event shape:
 // {ts, src, asn, cc, kind: probe|exploit|post|artex, method, path, ua, markers[], attck[], note}
 {
 const $=id=>document.getElementById(id);
@@ -26,7 +26,7 @@ function kpis(){
 function rows(){
   if(!EV.length){$('rows').innerHTML='';return}
   $('rows').innerHTML=EV.slice(0,200).map(e=>{const [lab,c]=KIND[e.kind]||[e.kind,'M'];
-    return `<tr class="r"><td title="${esc(e.ts)}">${esc(fmt(e.ts))}</td><td class="v">${esc(defang(e.src))}${known.has(e.src)?' <span class="tag I">In tracker</span>':''}<br><span class="finding" style="margin:0">${esc([e.asn,e.cc].filter(Boolean).join(' · '))}</span></td><td><span class="tag ${c}">${esc(lab)}</span></td><td class="v">${esc(e.method||'')} ${esc(e.path||'')}${e.ua?`<br><span class="finding" style="margin:0">${esc(e.ua)}</span>`:''}</td><td class="hide-s">${(e.attck||[]).map(t=>`<a class="tag" href="https://attack.mitre.org/techniques/${esc(t.replace('.','/'))}/" target="_blank" rel="noopener">${esc(t)}</a>`).join(' ')}</td></tr>`}).join('');
+    return `<tr class="r"><td title="${esc(e.ts)}">${esc(fmt(e.ts))}</td><td class="v">${esc(defang(e.src))}${known.has(e.src)?' <span class="tag I">In tracker</span>':''}<br><span class="finding" style="margin:0">${esc([e.asn,e.cc].filter(Boolean).join(' · '))}</span></td><td><span class="tag ${c}">${esc(lab)}</span></td><td class="v">${esc(e.method||'')} ${esc(e.path||'')}${e.ua?`<br><span class="finding" style="margin:0">${esc(e.ua)}</span>`:''}${(e.markers||[]).length?`<br><span class="finding" style="margin:0">ARTEX: ${esc(e.markers.join(', '))}</span>`:''}${e.note?`<br><span class="finding" style="margin:0">${esc(e.note.replace(/\./g,'[.]').replace(/^payload URL\(s\): https?/,'payload URL(s): hxxp'))}</span>`:''}</td><td class="hide-s">${(e.attck||[]).map(t=>`<a class="tag" href="https://attack.mitre.org/techniques/${esc(t.replace('.','/'))}/" target="_blank" rel="noopener">${esc(t)}</a>`).join(' ')}</td></tr>`}).join('');
 }
 async function load(){
   let f;
@@ -35,7 +35,7 @@ async function load(){
   EV=(f&&Array.isArray(f.events)?f.events:[]).slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts));
   $('state').className='chip '+(live?'active':'mon');
   $('state').textContent=live?'Live':'Standby';
-  $('asof').textContent=f&&f.updated?'Feed updated '+ago(f.updated):'Feed unavailable';
+  $('asof').textContent=!f?'Feed unavailable':f.updated?'Feed updated '+ago(f.updated):'Waiting for the sensor';
   $('standby').hidden=live&&EV.length>0;
   $('standbyMsg').textContent=!f?'The feed could not be loaded. Try again in a minute.':live?'The sensor is live and waiting for its first hit.':'The sensor is being built. This page fills in on its own once it goes live.';
   $('tbl').hidden=!EV.length;
@@ -47,5 +47,6 @@ $('copyIps').addEventListener('click',async()=>{
   if(!ips.length)return toast('No exploit sources yet');
   try{await navigator.clipboard.writeText(ips.join('\n'));toast(ips.length+' IPs copied')}catch(e){toast('Copy blocked by the browser')}
 });
+$('feedLink').href=B.feed;
 loadKnown().then(load);
 }
