@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exchange OWA CVE-2026-145693 indicator and detection tracker · Dillan Valor Intel</title>
+  <meta name="description" content="Mitigation checks for CVE-2026-145693 and published TA488 OWAReaper indicators from the earlier OWA flaw, with a paste-to-check box.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=3">
+  <link rel="stylesheet" href="../../tracker.css?v=1">
+</head>
+<body data-src="../data.json">
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<div class="tk-head"><div class="wrap">
+<div>
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">Exchange OWA</a> / Indicator tracker</p>
+<h1>Exchange OWA indicator and detection tracker</h1>
+<p class="lede">Microsoft has published no indicators for CVE-2026-145693. This tracker holds two clusters: the markers that prove the mitigation is on your servers, and the indicators Proofpoint published for TA488's OWAReaper on the earlier OWA flaw, CVE-2026-42897. The second is related, not linked. It grows as reporting does.</p>
+<nav class="tabs" aria-label="Exchange OWA pages"><a class="lk" href=".././">Brief</a><a class="lk" href="../flow/">Attack flow</a><a class="lk p" href="./" aria-current="page">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div>
+<div class="asof">As of 15 Dec 2026<br><span id="srcCount"></span></div>
+</div></div>
+
+<main class="wrap">
+<section class="kpis" id="kpis" aria-label="Summary"></section>
+<section class="panels">
+<div class="panel"><h2>By campaign cluster <span>click to filter</span></h2><div id="pCluster"></div></div>
+<div class="panel"><h2>By indicator type <span>top 10</span></h2><div id="pType"></div></div>
+<div class="panel" id="ownPanel"><h2>Hosting behind privately reported IPs</h2><div id="pOwn"></div><p class="finding" id="ownFinding"></p></div>
+<div class="panel"><h2>By reporting source</h2><div id="pSrc"></div></div>
+</section>
+<section class="panels">
+<div class="panel"><h2>Check your own indicators <span>runs in your browser, nothing is sent</span></h2>
+<div class="checker"><div><label for="paste" class="finding" style="display:block;margin:0 0 6px">Paste IPs, domains or hashes from logs or an alert. Defanged values work.</label>
+<textarea id="paste" spellcheck="false" placeholder="acocdn[.]com&#10;6897b649f29e54d8910459963bbf94ed5c7a4fe66a56bc5962540b226b8e48c4"></textarea>
+<div class="exp"><button class="b" id="checkBtn">Check against tracker</button><button class="b" id="clearPaste">Clear</button></div></div>
+<div class="res" id="checkRes" aria-live="polite"><p class="finding">Matches show here with their cluster, confidence and source.</p></div></div></div>
+<div class="panel tools2"><h2>Blocklists and detection</h2>
+<p class="finding" style="margin:0 0 6px">Copy deduplicated live values from the current table filters, ready for a firewall, EDR or SIEM list.</p>
+<div class="exp"><button class="b" data-bl="ip">Copy IPs</button><button class="b" data-bl="domain">Copy domains and URLs</button><button class="b" data-bl="hash">Copy SHA-256 hashes</button></div>
+<p class="finding" style="margin:14px 0 6px">Check your own servers:</p>
+<ul><li>Run <code>Get-ExchangeServer | fl Name,MitigationsApplied,MitigationsBlocked</code> and look for <code>M2</code> applied, not blocked</li>
+<li>Run <code>Get-MailboxFolderPermission</code> on mailboxes of concern and look for the Default user with Owner rights</li>
+<li>Do not block <code>officeclient.microsoft.com</code>, <code>images.weserv.nl</code>, <code>i3.wp.com</code> or <code>slack-imgs.com</code>: the first delivers the mitigation, the rest are shared CDNs</li>
+<li><a href="https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588" target="_blank" rel="noopener">Exchange Team guidance</a>: mitigation steps and known issues</li></ul></div>
+</section>
+<section>
+<div class="tools">
+<input type="search" id="q" placeholder="Search value, context, owner…" aria-label="Search indicators">
+<select id="fType" aria-label="Indicator type"></select>
+<select id="fClus" aria-label="Campaign cluster"></select>
+<select id="fRep" aria-label="Corroboration"><option value="">Any corroboration</option><option value="2">Reported by 2+ sources</option></select>
+<select id="fConf" aria-label="Confidence"><option value="">Any confidence</option><option>High</option><option>Medium</option><option>Low</option></select>
+<button class="b" id="copyCsv">Copy filtered CSV</button>
+<button class="b" id="reset">Reset</button>
+<span class="count" id="count"></span>
+</div>
+<div class="tbl"><table>
+<thead><tr><th data-k="t">Type</th><th data-k="vd">Indicator</th><th data-k="k" class="hide-s">Cluster</th><th data-k="n">Reports</th><th data-k="f">Confidence</th><th data-k="s" class="hide-s">Source</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="more"><button class="b" id="moreBtn">Show more</button></div></div>
+<p class="finding">Click a row for context, network owner and the source link. Values display defanged; the copy button copies the live value for blocklists and SIEM imports.</p>
+</section>
+</main>
+<div class="tk-foot"><div class="wrap">Sources<ul id="srcList"></ul>Indicators age quickly. Treat a hit as confirmation and a miss as inconclusive.</div></div>
+<div class="toast" id="toast" role="status"></div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Indicators age quickly. Treat a hit as confirmation and a miss as inconclusive.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../tracker.js?v=1" defer></script>
+  <script src="../../../assets/site.js?v=3" defer></script>
+</body>
+</html>
