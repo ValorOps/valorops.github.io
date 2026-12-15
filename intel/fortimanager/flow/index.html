@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FortiManager CVE-2026-147577 attack flow · Dillan Valor Intel</title>
+  <meta name="description" content="An animated walk through the FortiManager authentication bypass, from an exposed admin page to what a compromised manager puts at risk.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=1">
+  <link rel="stylesheet" href="../../flow.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main>
+<div class="band fl-head"><div class="wrap">
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">FortiManager</a> / Attack flow</p>
+<h1>FortiManager: one console, every firewall behind it</h1>
+<p class="lede">CVE-2026-147577, CVSS 9.6. An authentication bypass in the FortiManager and FortiAnalyzer web administration interface lets anyone who can reach it run commands. The top row is the exploit Fortinet has seen. The bottom row is what a compromised manager puts at risk, from Fortinet's recovery guidance; attackers' follow-on actions have not been published.</p>
+<nav class="tabs" aria-label="FortiManager pages"><a class="lk" href=".././">Brief</a><a class="lk p" href="./" aria-current="page">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div></div>
+
+<section class="band map"><div class="wrap">
+<div class="bar">
+<div class="phase" aria-hidden="true"><span><i></i>Route taken so far</span><span><i class="d"></i>Still ahead</span></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next step">Next</button>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="FortiManager attack route diagram"></svg></div>
+<div class="fl-legend" aria-live="polite">
+<span class="k" id="kk"></span><h3 id="kt"></h3><p id="kd"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Why the manager matters more than one firewall</h2>
+<p>FortiManager is where administrators configure their FortiGates. It holds every firewall's configuration and can push policy, scripts and firmware to all of them at once.</p>
+<p>So code running on the manager is a path to the whole perimeter, and a copy of its database is a copy of every secret those firewalls use: admin passwords, VPN keys, directory and RADIUS secrets, certificate keys.</p>
+</div>
+<div>
+<h2>Why patching last month left you exposed</h2>
+<p>Only 8.0.1, 8.0.2 and 7.6.8 are affected. Those are the builds Fortinet told customers to install in November to fix earlier critical flaws, so the teams that patched promptly are the ones running a vulnerable build now.</p>
+<p>Do not roll back to dodge it: older builds carry the November flaws. The only way out is forward, to 8.0.3 or 7.6.9.</p>
+</div>
+<div>
+<h2>Rules for any FortiManager on these builds</h2>
+<ul class="do">
+<li>Upgrade to 8.0.3 or 7.6.9 today.</li>
+<li>Until then, allow admin access only from admin IPs, with trusted hosts on every admin.</li>
+<li>Look for /tmp/a_auth_keys.bak and the four Fortinet IPs.</li>
+<li>Any hit: rebuild the manager and rotate every managed device's secrets.</li>
+<li>Review FortiGate event logs for changes pushed from the manager.</li>
+</ul>
+</div>
+</div></section>
+
+<div class="band"><div class="wrap"><p class="src">Sources: Fortinet advisory FG-IR-26-290 (published 9 December 2026), the CISA KEV entry, and SOCRadar and ThreatDefence analysis. Steps 5 to 10 describe exposure and recovery from Fortinet's guidance, not observed attacker actions.</p></div></div>
+
+</main>
+  <footer class="site">
+    <div class="wrap">
+      <span>Written for the techs who have to explain it. No exploit strings or payloads.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
+</body>
+</html>

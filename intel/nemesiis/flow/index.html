@@ -11,40 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
   <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../../intel/intel.css?v=1">
-  <style>
-
-:root{--sea:rgba(10,11,12,.72);--land:#121314;--rule:rgba(212,175,55,.5);--mag:#ff6161;--fcard:rgba(13,13,13,.88)}
-
-*{box-sizing:border-box;min-width:0}
-.band{padding:clamp(28px,4vw,64px) 0}
-.fl-head h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
-.cols h2{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;margin:0 0 10px;text-wrap:balance}
-.fl-head .lede{max-width:68ch;margin:0;color:var(--mute);font-size:17px}
-.map{background:var(--sea);padding-top:20px;padding-bottom:28px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.phase{display:flex;flex-wrap:wrap;gap:16px;font-weight:600;font-size:14px}
-.phase span{display:flex;align-items:center;gap:6px}
-.phase i{width:22px;height:5px;border-radius:3px;background:var(--mag);display:inline-block}
-.phase i.d{background:none;border-top:2px dashed var(--rule);height:0}
-.ctl{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 16px var(--sans);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--el);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fl-legend{background:var(--fcard);border:2px solid var(--rule);border-radius:10px;padding:18px 20px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.fl-legend .k{color:var(--mag);font-weight:800;font-size:14px}
-.fl-legend h3{margin:0;font-size:22px;font-weight:800;line-height:1.15}
-.fl-legend p{margin:4px 0 0;max-width:75ch}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,3vw,44px)}
-.cols p{margin:0 0 10px}
-ul.do{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-ul.do li{padding:12px 14px;background:var(--fcard);border-left:4px solid var(--mag);border-radius:6px}
-.src{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-.map{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.fl-legend{border-width:1px}
-.fig svg{font-family:var(--sans)}
-</style>
+  <link rel="stylesheet" href="../../flow.css?v=1">
 </head>
 <body>
   <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
@@ -109,6 +76,7 @@ ul.do li{padding:12px 14px;background:var(--fcard);border-left:4px solid var(--m
       <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
     </div>
   </footer>
-  <script src="flow.js?v=1" defer></script>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
 </body>
 </html>
