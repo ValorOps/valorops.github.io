@@ -23,6 +23,12 @@
     summary: 'One crafted email runs script in the reader\'s Outlook Web Access session on on-prem Exchange. Exploited, no patch, mitigation only; Exchange 2016 and 2019 will never be fixed.',
     tags: 'microsoft exchange server se 2016 2019 owa outlook web access xss cwe-79 spoofing zero-day eems eomt csp m2 cve-2026-42897 ta488 owareaper void blizzard laundry bear proofpoint kev',
     links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', 'nemesiis/sensor/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
+  }, {
+    slug: 'vcenter', short: 'vCenter', title: 'VMware vCenter directory auth bypass', status: 'active',
+    cve: 'CVE-2026-123903', cvss: '9.8', updated: '16 Dec 2026', checked: '16 Dec 2026',
+    summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. CISA KEV, due 18 Dec.',
+    tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 cve-2026-123890 hive pro ai-assisted kev esxi',
+    links: [['Brief', 'vcenter/', true], ['Attack flow', 'vcenter/flow/'], ['Indicator tracker', 'vcenter/iocs/'], ['CSV', 'vcenter/iocs.csv']]
   }];
   // status: 'active' = exploitation ongoing, checked daily; 'exploitable' = still exploitable on unpatched
   // systems but no longer actively tracked; 'closed' = no longer a meaningful risk.

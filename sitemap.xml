@@ -54,4 +54,13 @@
   <url>
     <loc>https://valorops.dev/intel/exchange-owa/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/vcenter/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/vcenter/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/vcenter/iocs/</loc>
+  </url>
 </urlset>
