@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NemesIIS honeypot sensor, live feed · Dillan Valor Intel</title>
-  <meta name="description" content="Live feed from a decoy IIS and ASP.NET server built to catch NemesIIS (CVE-2026-142748) exploitation and ARTEX agentic attacks: source, request, ATT&CK technique and tracker matches.">
+  <title>Honeypot sensor, live feed · Dillan Valor Intel</title>
+  <meta name="description" content="Live feed from a decoy server that catches NemesIIS (CVE-2026-142748), FortiManager (CVE-2026-147577) and Exchange OWA activity plus ARTEX agentic attacks: source, request, ATT&CK technique and tracker matches.">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
   <link rel="shortcut icon" href="../../../favicon.ico">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../../../intel/intel.css?v=3">
   <link rel="stylesheet" href="../../tracker.css?v=1">
 </head>
-<body data-feed="https://nemesiis-sensor-feed.dillan-r-valor.workers.dev/feed.json" data-tracker="../data.json">
+<body data-feed="https://nemesiis-sensor-feed.dillan-r-valor.workers.dev/feed.json">
   <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
   <div class="mesh" aria-hidden="true"><canvas></canvas></div>
   <header class="site">
@@ -26,11 +26,11 @@
 <div class="tk-head"><div class="wrap">
 <div>
 <p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">NemesIIS</a> / Honeypot sensor</p>
-<h1>NemesIIS honeypot sensor <span class="chip mon" id="state" style="font-size:14px;vertical-align:middle">Standby</span></h1>
-<p class="lede">A decoy IIS and ASP.NET server that looks vulnerable to CVE-2026-142748. It runs no real application and nothing on it is worth stealing. Every request that tries the NemesIIS exploit path is logged and posted here, so defenders can see who is hitting it right now and block them.</p>
+<h1>Honeypot sensor <span class="chip mon" id="state" style="font-size:14px;vertical-align:middle">Standby</span></h1>
+<p class="lede">A decoy server that looks like three targets attackers are hunting right now: IIS with ASP.NET open to NemesIIS (CVE-2026-142748), a FortiManager admin console (CVE-2026-147577) and Exchange Outlook Web Access (CVE-2026-145693). It runs no real application and nothing on it is worth stealing. Every request that goes after one of them is logged and posted here, so defenders can see who is hitting it right now and block them.</p>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk" href="../">Brief</a><a class="lk" href="../flow/">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk p" href="./" aria-current="page">Honeypot sensor</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
 </div>
-<div class="asof"><span id="asof">Loading feed…</span><br>Refreshes every minute while live</div>
+<div class="asof"><label for="fCamp" class="finding" style="margin:0">Campaign</label><br><select id="fCamp" aria-label="Campaign" style="margin:4px 0 8px"><option value="">All campaigns</option><option value="nemesiis">NemesIIS</option><option value="fortimanager">FortiManager</option><option value="exchange-owa">Exchange OWA</option></select><br><span id="asof">Loading feed…</span><br>Refreshes every minute while live</div>
 </div></div>
 
 <main class="wrap">
@@ -42,16 +42,18 @@
 <li><b>Probe</b>: scans for IIS, ASP.NET version headers and the 8.3 short-name <code>web.config</code> leak.</li>
 <li><b>Exploit attempt</b>: requests carrying the cookieless session token <code>(X(</code> with path traversal, the NemesIIS injection shape.</li>
 <li><b>Post-exploitation</b>: what an attacker tries to run once the decoy pretends the exploit worked, such as <code>whoami</code> or payload downloads.</li>
+<li><b>FortiManager</b>: any request to the admin API without signing in is an exploit attempt, since the decoy never hands out a session. Visits to the login page count as probes.</li>
+<li><b>Exchange OWA</b>: CVE-2026-145693 arrives by email, so the web side shows who is mapping OWA, plus password sprays and older Exchange exploit paths. All are probes.</li>
 <li><b>ARTEX marker</b>: requests or commands with ARTEX fingerprints, such as <code>artex-</code> intent numbers or its baseline 404 probe.</li>
 </ul></div>
 <div class="panel tools2"><h2>Use it</h2>
-<p class="finding" style="margin:0 0 6px">Sources marked <b>In tracker</b> were already reported by vendors or privately. New ones are fresh infrastructure worth blocking.</p>
+<p class="finding" style="margin:0 0 6px">Sources marked <b>In tracker</b> are already in one of the campaign indicator trackers. New ones are fresh infrastructure worth blocking.</p>
 <div class="exp"><button class="b" id="copyIps">Copy exploit source IPs</button><a class="b lk" id="feedLink" href="feed.json" download style="display:inline-flex;align-items:center;font:500 14px var(--sans);min-height:44px;padding:0 14px;border-radius:6px">Download feed JSON</a></div>
 <p class="finding">The sensor never attacks back. Source IPs come from the connection itself and can be VPNs or hijacked hosts, so treat them as indicators, not attribution.</p></div>
 </section>
 <section id="tbl" hidden>
 <div class="tbl"><table>
-<thead><tr><th>Time</th><th>Source</th><th>Kind</th><th>Request</th><th class="hide-s">ATT&amp;CK</th></tr></thead>
+<thead><tr><th>Time</th><th>Source</th><th>Kind and campaign</th><th>Request</th><th class="hide-s">ATT&amp;CK</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p class="finding">Newest first, last 200 events. Source IPs display defanged; the copy button copies live values.</p>
 </section>
@@ -64,7 +66,7 @@
       <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
     </div>
   </footer>
-  <script src="sensor.js?v=2" defer></script>
+  <script src="sensor.js?v=3" defer></script>
   <script src="../../../assets/site.js?v=3" defer></script>
 </body>
 </html>
