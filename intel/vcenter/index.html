@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 18 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="vCenter pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>16 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
+<p class="meta"><span>Updated <b>17 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
 </div>
 </main>
 
@@ -71,7 +71,7 @@
 <ol>
 <li><strong>Patch now.</strong> 8.0 U3m, 9.0.2.0300 or 9.1.2 (VCF 5.2.5). There is no workaround to buy time.</li>
 <li><strong>Take vCenter off the internet.</strong> Block TCP 389, 636, 2012, 2014, 2020, 5480, 443 and 22 from everywhere but admin networks or jump hosts with MFA.</li>
-<li><strong>Hunt for rogue admins.</strong> List every member of Administrators, SystemConfiguration.Administrators, LicenseService.Administrators and BashShellAdministrators. Remove <code>svcmon</code> and any service-style account nobody can explain. Patching does not remove them.</li>
+<li><strong>Hunt for rogue admins.</strong> List every member of Administrators, SystemConfiguration.Administrators, LicenseService.Administrators and BashShellAdministrators. Remove <code>svcmon</code>, any <code>svc-vpx</code> or <code>vwsrp</code> account and any service-style account nobody can explain. Patching does not remove them.</li>
 <li><strong>If it was exposed before you patched, assume the signing key is gone.</strong> Replace the STS signing certificate and private key so forged SAML tokens stop working, and confirm the identity source has not been repointed.</li>
 <li><strong>Reset credentials.</strong> SSO administrator, human admins, service and machine accounts, and ESXi root. Stolen SRP verifiers can be cracked offline at any time.</li>
 <li><strong>Turn on detection.</strong> Alert on a failed privileged SRP bind (LDAP error 49) followed by writes, group changes or big searches on the same connection, and on any remote read of <code>vmwSTSPrivateKey</code>, <code>krbPrincipalKey</code> or <code>vmwSRPSecret</code>. Hive Pro's Suricata and Sigma rules are in the <a href="iocs/">tracker</a>.</li>
@@ -83,10 +83,13 @@
 <ul class="timeline">
 <li><b>Nov 2026</b>Broadcom patches CVE-2026-123890, another critical vmdir bypass, in VMSA-2026-0009. A suspected Chinese actor had exploited it as a zero-day.</li>
 <li><b>24 Nov 2026</b>Broadcom discloses CVE-2026-123903 in VMSA-2026-0011, CVSS 9.8, no workaround. A public PoC follows straight away.</li>
+<li><b>27 Nov 2026</b>Lupovis decoys log the first exploit attempt, 18 days before the KEV listing. By 10 Dec they count 23 bypass attempts from 13 sources.</li>
 <li><b>29 Nov 2026</b>An AI-assisted actor clones the PoC and compromises an unpatched vCenter in Japan.</li>
 <li><b>10 Dec 2026</b>Hive Pro publishes advisory TA2026374 with the attack details, one IP and detection rules.</li>
 <li><b>15 Dec 2026</b>CISA adds the CVE to KEV with an 18 December due date and forensic triage for federal agencies.</li>
 <li><b>16 Dec 2026</b>ValorOps tracker published.</li>
+<li><b>16 Dec 2026</b>Lupovis sees four sources get past the bypass. Three create rogue <code>svc-vpx</code> administrator accounts, each in under three seconds, and one logs in with an account another source made minutes earlier.</li>
+<li><b>17 Dec 2026</b>Lupovis logs one new source running the full chain. It deletes its accounts and ends with binds that Lupovis reads as a check for a honeypot. Tracker updated to 33 indicators with the account names, passwords and user agents from Lupovis.</li>
 </ul>
 </section>
 </article>
@@ -119,6 +122,7 @@
 <li><a href="https://socradar.io/blog/cve-2026-123903-vcenter-auth-bypass/" rel="noopener">SOCRadar: which builds cover which CVE</a></li>
 <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
 <li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123903" rel="noopener">NVD</a></li>
+<li><a href="https://www.lupovis.io/blog/vcenter-cve-2026-123903-exploitation-before-kev" rel="noopener">Lupovis: exploitation before KEV</a></li>
 </ul>
 </div>
 </aside>
