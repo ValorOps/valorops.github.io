@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VMware vCenter CVE-2026-123903 attack flow · Dillan Valor Intel</title>
+  <meta name="description" content="An animated walk through the vCenter directory bypass CVE-2026-123903, from a failed login to a rogue SSO admin and a stolen SAML signing key.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=3">
+  <link rel="stylesheet" href="../../flow.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main>
+<div class="band fl-head"><div class="wrap">
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">vCenter</a> / Attack flow</p>
+<h1>vCenter: a failed login, then the keys to SSO</h1>
+<p class="lede">CVE-2026-123903, CVSS 9.8, patched 24 November and exploited five days later. Both rows follow the one compromise Hive Pro documented on 29 November: the top row is the exploit, the bottom row is what the actor did with it.</p>
+<nav class="tabs" aria-label="vCenter pages"><a class="lk" href=".././">Brief</a><a class="lk p" href="./" aria-current="page">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div></div>
+
+<section class="band map"><div class="wrap">
+<div class="bar">
+<div class="phase" aria-hidden="true"><span><i></i>Route taken so far</span><span><i class="d"></i>Still ahead</span></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next step">Next</button>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="vCenter attack route diagram"></svg></div>
+<div class="fl-legend" aria-live="polite">
+<span class="k" id="kk"></span><h3 id="kt"></h3><p id="kd"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Why patching isn't the end</h2>
+<p>The rogue admin logs in with its own password. Once it exists, the attacker no longer needs the bug, and the update does not delete it.</p>
+<p>The stolen signing key is worse. Anyone holding it can forge a login for any vCenter user until you replace the STS signing certificate, whatever version you are on.</p>
+</div>
+<div>
+<h2>Why it was fast</h2>
+<p>The PoC was public the day the advisory was. The actor cloned it, cut out the safety rails, and was dumping the directory a little over a minute after first contact. Hive Pro calls it AI-assisted.</p>
+<p>Five days from disclosure to exploitation is the patch window you actually have for internet-facing vCenter.</p>
+</div>
+<div>
+<h2>What to do now</h2>
+<ul class="do">
+<li>Patch to 8.0 U3m, 9.0.2.0300 or 9.1.2.</li>
+<li>Block vCenter LDAP and admin ports from the internet.</li>
+<li>Look for svcmon in the SSO admin groups.</li>
+<li>Rotate the STS signing certificate if exposed.</li>
+<li>Reset SSO, service and ESXi root passwords.</li>
+</ul>
+</div>
+</div></section>
+
+<div class="band"><div class="wrap"><p class="src">Sources: Broadcom VMSA-2026-0011 (24 November 2026), Hive Pro advisory TA2026374 (10 December 2026) and SecurityWeek (16 December 2026). Every step describes the one documented compromise; other attackers may do things differently.</p></div></div>
+
+</main>
+  <footer class="site">
+    <div class="wrap">
+      <span>Written for the techs who have to explain it. No exploit strings or payloads.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
+  <script src="../../../assets/site.js?v=3" defer></script>
+</body>
+</html>
