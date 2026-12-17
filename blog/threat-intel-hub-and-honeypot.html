@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Show, Don't Tell: Why I Run a Public Threat Intel Hub and a Honeypot - Dillan Valor</title>
+  <meta name="description" content="Why I built a public threat intel hub and put a honeypot on the internet: sourced indicators, a live sensor feed, the lines I won't cross, and why checkable work beats a resume line.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
+
+  <link rel="stylesheet" href="../assets/styles.css?v=3">
+  <style>
+    /* Blog post specific styles */
+    .blog-header {
+      background: var(--bg-primary);
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blog-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .blog-content h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .blog-content h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1.35rem;
+    }
+
+    .blog-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .blog-content ul, .blog-content ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .blog-content li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .blog-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .blog-content code {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--accent-primary);
+      word-break: break-all;
+    }
+
+    .blog-content pre {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-content pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-secondary);
+    }
+
+    .blog-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      transition: gap 0.2s ease;
+    }
+
+    .back-link:hover {
+      gap: 0.75rem;
+    }
+
+
+
+
+    .stack-list {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .stack-list li {
+      margin-bottom: 0.75rem;
+    }
+
+    .stack-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ioc-table-wrap {
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .ioc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .ioc-table th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .ioc-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .ioc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ioc-table td:first-child {
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .ioc-table code {
+      word-break: break-all;
+    }
+
+    .pull-quote {
+      border-left: 3px solid var(--accent-primary);
+      padding: 0.25rem 0 0.25rem 1.25rem;
+      margin: 1.75rem 0;
+      color: var(--text-primary);
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 768px) {
+
+      .blog-content {
+        padding: 2rem 1rem;
+      }
+
+      .ioc-table th, .ioc-table td {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../experience.html">Experience</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="blog-header">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          ← Back to Blog
+        </a>
+        <h1 style="margin-bottom: 1rem;">Show, Don't Tell: Why I Run a Public Threat Intel Hub and a Honeypot</h1>
+        <div class="blog-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 17, 2026
+          </span>
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            8 min read
+          </span>
+        </div>
+        <p class="lead" style="margin: 0;">Why I built a public threat intel hub and put a honeypot on the open internet, what it caught on day one, and why live, checkable work says more than a resume line.</p>
+      </div>
+    </div>
+
+    <article class="blog-content">
+      <p>A resume says what you studied. A certification says you passed a test on a given day. Neither one shows a hiring manager what you actually do when a real attack drops on a Tuesday night and nobody has written the playbook yet.</p>
+
+      <p>I wanted something that does show that. So instead of adding another line to a resume, I built two things on this site that anyone can open and poke at: a <a href="../intel/">threat intel hub</a> that tracks live attacks as they happen, and a <a href="../intel/nemesiis/sensor/">honeypot sensor</a> that sits on the open internet and publishes what it catches. This post is about why those exist, how they work, and why I think public, checkable work is the best proof of skill someone getting into security can offer.</p>
+
+      <h2>The problem with "trust me"</h2>
+
+      <p>Security hiring has a chicken-and-egg problem everyone already knows about. Entry-level roles ask for experience, and experience comes from roles. Certs help. I am working toward my eJPT right now and I think it is worth doing. But every candidate in the stack has some mix of the same certs, the same course names and the same TryHackMe badges. On paper, a lot of us look identical.</p>
+
+      <p>What separates people is whether they can take a messy, half-reported incident and turn it into something a defender can use. That is hard to show on a PDF. It is easy to show on a website, as long as the work is real, sourced and up to date.</p>
+
+      <p class="pull-quote">I would rather point someone at a page with live data and say "check my work" than hand them a list of skills and ask them to believe it.</p>
+
+      <h2>What the Intel hub actually is</h2>
+
+      <p>The <a href="../intel/">Intel hub</a> tracks attacks that are being exploited in the wild right now. As of today that is five campaigns:</p>
+
+      <ul class="stack-list">
+        <li><strong><a href="../intel/nemesiis/">NemesIIS and ARTEX</a>:</strong> pre-auth code injection in ASP.NET on IIS (CVE-2026-142748), mass-exploited within hours of the patch.</li>
+        <li><strong><a href="../intel/fortimanager/">FortiManager authentication bypass</a>:</strong> no-login code execution on the console that manages FortiGate fleets (CVE-2026-147577).</li>
+        <li><strong><a href="../intel/softseal/">SoftSeal</a>:</strong> attacker Microsoft 365 tenants forging mail from 101 brands that passed SPF, DMARC and ARC (ADV260002).</li>
+        <li><strong><a href="../intel/exchange-owa/">Exchange OWA zero-day</a>:</strong> one crafted email runs script in the reader's Outlook Web Access session (CVE-2026-145693).</li>
+        <li><strong><a href="../intel/vcenter/">VMware vCenter directory bypass</a>:</strong> a failed login to vCenter's directory service leaves the attacker with SSO admin rights (CVE-2026-123903).</li>
+      </ul>
+
+      <p>Each campaign gets the same four things:</p>
+
+      <ul>
+        <li><strong>A briefing</strong> in plain language: what is affected, what the attacker gets, what to patch or mitigate, and what is still unknown.</li>
+        <li><strong>An attack flow</strong> that walks the kill chain step by step and maps each step to MITRE ATT&amp;CK.</li>
+        <li><strong>An indicator tracker</strong> with every IP, domain, hash and file path I could source, each one defanged and tagged with who reported it, what role it played and how confident the reporting is. You can search it, paste in your own logs to check for hits, and export blocklists.</li>
+        <li><strong>A CSV</strong> so you can pull the whole set into your own tooling.</li>
+      </ul>
+
+      <p>Across the five campaigns there are 626 sourced indicators right now. Every campaign is checked daily for new reporting. When nobody has reported new exploitation for two weeks, it moves to "Still exploitable" so the hub stays honest about what is hot and what is just unpatched.</p>
+
+      <h3>Why "sourced" is the important word</h3>
+
+      <p>Anybody can paste a list of IPs onto a page. The hard and useful part is the stuff around the indicator. Who reported it? Was it a scanner, an exploitation source, or a payload host? Is it a single vendor's guess or confirmed by three? Is it a shared cloud IP that will block half the internet if you drop it into your firewall?</p>
+
+      <p>That judgement is most of the job in a SOC or a CTI role. Pulling from Cisco Talos, Field Effect, Bitdefender, Elastic, watchTowr, Huntress, Rapid7, vendor PSIRTs and others, then reconciling where they agree and disagree, is the same skill an analyst uses on day one. The tracker just makes that work visible.</p>
+
+      <h2>Why a honeypot</h2>
+
+      <p>Reading other people's reports only gets you so far. At some point you want your own eyes on the traffic. So I stood up a honeypot.</p>
+
+      <p>It is a low-interaction decoy on a dedicated, throwaway server. It pretends to be three things attackers are hunting for right now:</p>
+
+      <ul>
+        <li>An IIS 10 server running ASP.NET, vulnerable to NemesIIS. It answers with the right <code>Server</code> and <code>X-Powered-By</code> headers, a stock IIS welcome page and IIS-style 404s.</li>
+        <li>A FortiManager management console, with the login and JSON-RPC paths an exploit would hit.</li>
+        <li>An Exchange server with OWA, ECP, EWS and Autodiscover paths for the scanners and password sprayers.</li>
+      </ul>
+
+      <p>Low-interaction is the key design choice. Nothing an attacker sends is ever compiled, executed or stored as a file. The decoy only looks at the shape of each request and sorts it:</p>
+
+      <ul>
+        <li><strong>Probe:</strong> fingerprinting and recon, tagged ATT&amp;CK T1595.002.</li>
+        <li><strong>Exploit:</strong> a request that matches the real exploit shape, like the ASP.NET cookieless token plus path traversal for NemesIIS, or an unauthenticated FortiManager API call. Tagged T1190.</li>
+        <li><strong>Post-exploitation:</strong> follow-up commands or payload downloads.</li>
+        <li><strong>ARTEX marker:</strong> traffic carrying the fingerprints of the ARTEX agentic attack framework.</li>
+      </ul>
+
+      <p>Everything else is background noise and gets dropped.</p>
+
+      <h3>How a catch reaches the page</h3>
+
+      <p>The decoy writes events to a local log. A small shipper batches them every two minutes and posts them to a Cloudflare Worker, which validates them, enriches the source with ASN and country, and serves the feed the <a href="../intel/nemesiis/sensor/">sensor page</a> reads. The page refreshes every minute and flags any source that is already in one of the indicator trackers. The daily Intel check then promotes new exploitation sources from the sensor into the matching tracker, labeled as coming from this sensor, right next to the vendor reporting.</p>
+
+      <p>Building it taught me a few things no course did. Cloudflare's bot protection returns a 403 to Python's default user agent, so the shipper has to identify itself. The free tier of Workers KV allows about a thousand writes a day, which is why the shipper batches every two minutes instead of streaming. And the Worker throws away loopback and private addresses so my own testing never shows up as an "attacker" on the public page.</p>
+
+      <h3>The first day</h3>
+
+      <p>The sensor went live on December 16, and by that afternoon it was getting hit. In the first nine hours of exploit traffic it logged 104 NemesIIS exploitation attempts. 103 of them came from a single source, and that source rotated through 97 different user agent strings, pretending to be Macs, Windows boxes, Fedora, Knoppix and a Windows XP-era Firefox, all while sending the same cookieless-token payload.</p>
+
+      <p>That one detail is worth the whole project to me. It is a real, first-hand example of why blocking on user agent does nothing against a motivated scanner, and why the shape of the request is what your detection should key on. I did not read that in a report. I watched it happen on my own sensor, and anyone can see it on the <a href="../intel/nemesiis/sensor/">live feed</a>.</p>
+
+      <h2>The lines I will not cross</h2>
+
+      <p>Part of doing security work well is knowing what not to do, and I think it is worth showing that too.</p>
+
+      <p><strong>I do not publish where the sensor lives.</strong> No IP, hostname, domain or hosting provider. The moment that goes public the sensor gets burned and filtered out of every scanner, and it stops being useful. The feed shows attacker sources, defanged, never the sensor's own address.</p>
+
+      <p><strong>I do not publish raw payloads.</strong> The feed shows the method, path and user agent. Full bodies and anything that looks like a secret stay private for writeups.</p>
+
+      <p><strong>The sensor never attacks back.</strong> I have been building tooling in my lab that can turn the tables on the ARTEX framework from inside its own container. It is a fun piece of research. Running it from a public server against real attackers would mean accessing systems I have no authorization to touch, whoever started the fight. So it stays in an isolated lab against an instance I run myself, and the results come out as writeups. A hiring manager should care about that line as much as the technical work.</p>
+
+      <h2>Why this matters if you are hiring</h2>
+
+      <p>If you are looking at me for a security role, this is the short version of what the hub and the sensor show, mapped to the work:</p>
+
+      <ul class="stack-list">
+        <li><strong>Threat intelligence:</strong> tracking active campaigns from first report onward, weighing sources, and writing briefings a busy admin can act on.</li>
+        <li><strong>IOC hygiene:</strong> defanging, deduplication, confidence ratings, and knowing which indicators are safe to block.</li>
+        <li><strong>Detection thinking:</strong> classifying traffic by request shape, not by easily faked fields, and mapping it to ATT&amp;CK.</li>
+        <li><strong>Building and running infrastructure:</strong> a decoy service, a log shipper, a serverless API with auth and rate limits, and an isolated, disposable host.</li>
+        <li><strong>Judgement:</strong> operational security around the sensor, and a clear line on hack-back.</li>
+        <li><strong>Consistency:</strong> it is checked every day, not built once for a portfolio and abandoned.</li>
+      </ul>
+
+      <p>None of that requires you to take my word for it. It is all on the site, with dates and sources.</p>
+
+      <h2>Why it matters if you are getting into security</h2>
+
+      <p>If you are trying to break into security, here is my honest advice: build something public that a stranger can check. It does not have to be a honeypot. Pick one active CVE, read every report you can find, write the briefing, and publish a sourced IOC list. Do it again next week. In a month you will have something that says more about you than another certificate line.</p>
+
+      <p>And if you want to use mine as a starting point, go ahead. Pull the CSVs into your lab SIEM, paste your firewall logs into the tracker's check box, or just watch the sensor feed and see what the internet does to an exposed server in real time. If something you find belongs in the hub, come tell me about it in the <a href="https://discord.gg/9KfYVspwxW">ValorOps Discord</a>.</p>
+
+      <h2>Where to look</h2>
+
+      <ul>
+        <li><a href="../intel/">Intel hub</a>: every tracked campaign and a search across all indicators.</li>
+        <li><a href="../intel/nemesiis/sensor/">Honeypot sensor</a>: the live feed, with tabs for NemesIIS, FortiManager and Exchange OWA.</li>
+        <li><a href="../intel/nemesiis/iocs/">NemesIIS indicator tracker</a>: the biggest tracker, a good example of what sourcing looks like in practice.</li>
+        <li><a href="../intel/nemesiis/flow/">NemesIIS attack flow</a>: the kill chain, mapped to ATT&amp;CK.</li>
+      </ul>
+
+      <div class="blog-tags">
+        <span class="blog-tag">threat-intel</span>
+        <span class="blog-tag">honeypot</span>
+        <span class="blog-tag">ioc</span>
+        <span class="blog-tag">mitre-attack</span>
+        <span class="blog-tag">nemesiis</span>
+        <span class="blog-tag">cloudflare-workers</span>
+        <span class="blog-tag">career</span>
+        <span class="blog-tag">portfolio</span>
+      </div>
+    </article>
+    </article>
+  </main>
+
+  <footer class="site">
+    <div class="container">
+      <span>© <span id="year">2026</span> Dillan Valor · valorops.dev</span>
+      <span class="f-links"><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+      <img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" width="67" height="22">
+    </div>
+  </footer>
+  <script src="../assets/site.js?v=3" defer></script>
+</body>
+</html>
