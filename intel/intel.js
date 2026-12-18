@@ -29,6 +29,24 @@
     summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. CISA KEV, due 18 Dec.',
     tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 cve-2026-123890 hive pro ai-assisted kev esxi',
     links: [['Brief', 'vcenter/', true], ['Attack flow', 'vcenter/flow/'], ['Indicator tracker', 'vcenter/iocs/'], ['CSV', 'vcenter/iocs.csv']]
+  }, {
+    slug: 'fortiweb', short: 'FortiWeb', title: 'FortiWeb GUI authentication bypass', status: 'active',
+    cve: 'CVE-2026-142383', cvss: '9.8', updated: '18 Dec 2026', checked: '18 Dec 2026',
+    summary: 'One unauthenticated request to the FortiWeb admin GUI acts as the built-in admin. Exploited from 15 Dec to plant backdoor admins that survive the patch; one intruder stole the WAF config and signed in to internal apps. CISA KEV, due 19 Dec.',
+    tags: 'fortinet fortiweb waf web application firewall path traversal cwe-22 auth bypass fwbcgi backdoor admin fg-ir-26-280 lava security cve-2025-64446 kev',
+    links: [['Brief', 'fortiweb/', true], ['Attack flow', 'fortiweb/flow/'], ['Indicator tracker', 'fortiweb/iocs/'], ['CSV', 'fortiweb/iocs.csv']]
+  }, {
+    slug: 'cisco-asa', short: 'Cisco ASA', title: 'Cisco ASA and FTD VPN code execution', status: 'active',
+    cve: 'CVE-2026-131524', cvss: '10.0', updated: '18 Dec 2026', checked: '18 Dec 2026',
+    summary: 'No-login code execution as root through the remote-access VPN web server on ASA and FTD firewalls. Exploited since November; the fix shipped quietly in September, but four more VPN flaws need the December builds. CISA KEV, due 19 Dec.',
+    tags: 'cisco asa ftd secure firewall threat defense firepower anyconnect ssl vpn webvpn ikev2 remote access heap overflow cwe-122 rce root cscwu17860 cve-2026-131525 cve-2026-131526 cve-2026-131527 cve-2026-131529 hardening release kev',
+    links: [['Brief', 'cisco-asa/', true], ['Attack flow', 'cisco-asa/flow/'], ['Indicator tracker', 'cisco-asa/iocs/'], ['CSV', 'cisco-asa/iocs.csv']]
+  }, {
+    slug: 'nodejs', short: 'Node.js', title: 'Node.js 26 JSON.parse memory corruption', status: 'exploitable',
+    cve: 'CVE-2026-143945', cvss: '9.8', updated: '18 Dec 2026', checked: '18 Dec 2026',
+    summary: 'Deeply nested, malformed JSON corrupts memory in Node.js 26 even when the SyntaxError is caught. Anyone who can send JSON can crash the app; one reported exploit ran code. No attacks reported. Fixed in 26.15.1.',
+    tags: 'node node.js nodejs javascript v8 json.parse json use-after-free memory corruption dos rce 26.15.1 openjs npm express',
+    links: [['Brief', 'nodejs/', true], ['Attack flow', 'nodejs/flow/'], ['Indicator tracker', 'nodejs/iocs/'], ['CSV', 'nodejs/iocs.csv']]
   }];
   // status: 'active' = exploitation ongoing, checked daily; 'exploitable' = still exploitable on unpatched
   // systems but no longer actively tracked; 'closed' = no longer a meaningful risk.

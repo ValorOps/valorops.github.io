@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FortiWeb CVE-2026-142383 attack flow · Dillan Valor Intel</title>
+  <meta name="description" content="An animated walk through the FortiWeb auth bypass CVE-2026-142383, from one unauthenticated request to sign-ins on internal applications.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=3">
+  <link rel="stylesheet" href="../../flow.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main>
+<div class="band fl-head"><div class="wrap">
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">FortiWeb</a> / Attack flow</p>
+<h1>FortiWeb: from one request to the network behind the WAF</h1>
+<p class="lede">CVE-2026-142383, CVSS 9.8, patched 9 December and exploited from 15 December. The top row is how attackers get an admin account. The bottom row is what one intruder did with it on Lava Security's honeypot on 16 December.</p>
+<nav class="tabs" aria-label="FortiWeb pages"><a class="lk" href=".././">Brief</a><a class="lk p" href="./" aria-current="page">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div></div>
+
+<section class="band map"><div class="wrap">
+<div class="bar">
+<div class="phase" aria-hidden="true"><span><i></i>Route taken so far</span><span><i class="d"></i>Still ahead</span></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next step">Next</button>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="FortiWeb attack route diagram"></svg></div>
+<div class="fl-legend" aria-live="polite">
+<span class="k" id="kk"></span><h3 id="kt"></h3><p id="kd"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Why patching isn't the end</h2>
+<p>The planted admin logs in with its own password. Once it exists, the attacker no longer needs the bug, and the upgrade does not remove it.</p><p>The stolen configuration is worse. Every password and private key in it stays valid until you change it, whatever FortiWeb version you run.</p>
+</div>
+<div>
+<h2>Why a WAF is worth it</h2>
+<p>A WAF has to face the internet and is trusted by the servers behind it. Its configuration names those servers and stores working credentials for directory, backup and monitoring systems.</p><p>That is why this intrusion needed no malware. Every step used FortiWeb's own features.</p>
+</div>
+<div>
+<h2>What to do now</h2>
+<ul class="do">
+<li>Upgrade to 8.0.6, 7.6.10, 7.4.14 or 7.2.13.</li>
+<li>Take the admin GUI off the internet.</li>
+<li>Remove admin accounts nobody can explain.</li>
+<li>Rotate every secret the device stores.</li>
+<li>Reissue certificates whose keys it holds.</li>
+</ul>
+</div>
+</div></section>
+
+<div class="band"><div class="wrap"><p class="src">Sources: Fortinet FG-IR-26-280 (9 December 2026) and Lava Security's honeypot report (16 December 2026). The bottom row describes one intruder on one honeypot; others may do things differently.</p></div></div>
+
+</main>
+  <footer class="site">
+    <div class="wrap">
+      <span>Written for the techs who have to explain it. No exploit strings or payloads.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
+  <script src="../../../assets/site.js?v=3" defer></script>
+</body>
+</html>

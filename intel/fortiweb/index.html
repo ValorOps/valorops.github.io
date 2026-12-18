@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FortiWeb CVE-2026-142383 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-142383: an exploited FortiWeb GUI auth bypass used to plant backdoor admins, steal the WAF configuration and sign in to internal apps. What is affected, what to patch and what to hunt for.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=3">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / FortiWeb</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>FortiWeb bypass: one request, <em>a backdoor admin that outlives the patch.</em></h1>
+<p class="lede">A path trick in the FortiWeb management GUI lets anyone on the internet act as the built-in admin. Attackers started planting their own admin accounts six days after the patch, and one used its account to steal the WAF's configuration and walk into the applications behind it.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-142383</div></div><div class="fact"><div class="k">CVSS</div><div class="v red">9.8</div></div><div class="fact"><div class="k">Patch</div><div class="v">8.0.6, 7.6.10, 7.4.14, 7.2.13</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="FortiWeb pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>18 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>CVE-2026-142383 is a path traversal in the FortiWeb web GUI that lets an unauthenticated attacker "execute any requests as an administrator." Fortinet fixed it on 9 December in <a href="https://fortiguard.fortinet.com/psirt/FG-IR-26-280" rel="noopener">FG-IR-26-280</a>, rated it 9.8 and offered no virtual patch. Fortinet's own product security team found it with the help of an AI model.</p>
+<p><a href="https://lava.security/blog/fortiweb-cve-2026-142383-exploited-in-the-wild" rel="noopener">Lava Security</a> describes the mechanics. FortiWeb has an internal program, <code>fwbcgi</code>, that carries out admin actions and should only be reachable after login. A crafted URL reaches it directly, and a request header tells it which administrator to act as. No password needed. A public proof-of-concept appeared around 13 December.</p>
+<p>This is the second bug of its kind in a year. The affected builds are the ones that fixed CVE-2025-64446, a similar FortiWeb login bypass exploited in November 2025. It is a different product from the <a href="../fortimanager/">FortiManager flaw</a> this hub already tracks.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>FortiWeb 8.0.2 to 8.0.5.</strong> Fixed in 8.0.6.</li>
+<li><strong>FortiWeb 7.6.5 to 7.6.9.</strong> Fixed in 7.6.10.</li>
+<li><strong>FortiWeb 7.4.10 to 7.4.13.</strong> Fixed in 7.4.14.</li>
+<li><strong>FortiWeb 7.2.12.</strong> Fixed in 7.2.13.</li>
+</ul>
+<p class="callout">The attack goes through the management GUI. A FortiWeb whose admin interface is reachable from the internet is the one at risk today. Fortinet widened the affected range on 14 December, so check again if you checked last week.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Unattributed. Lava put a FortiWeb honeypot online on 15 December and logged its first exploit request within two hours. Eight sources hit it within 24 hours. Five created backdoor administrator accounts with names like <code>wafadmin</code>, <code>sys_admin</code> and <code>test_admin</code>.</p>
+<p>On 16 December one intruder, <code>194.127.166.240</code>, logged in over SSH with a planted account and stayed more than two and a half hours. It printed and downloaded the full configuration, which holds admin hashes, directory and backup passwords and the TLS private keys of protected sites. It then repointed the WAF at one internal server after another to reach their login pages from outside, signed in to an internal application with recovered passwords, and made more than 120 password guesses at an app server's deployment console. No malware: every step used FortiWeb's own features.</p>
+<p>CISA added the CVE to KEV on 16 December with a 19 December deadline. <a href="iocs/">All ten IPs and six account names are in the tracker.</a></p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Upgrade now.</strong> 8.0.6, 7.6.10, 7.4.14 or 7.2.13.</li>
+<li><strong>Take the management interface off the internet</strong> and set trusted hosts on every administrator account.</li>
+<li><strong>List every administrator</strong> (<code>show system admin</code>) and remove any you can't explain. Upgrading leaves planted accounts in place.</li>
+<li><strong>If you find one, assume the configuration is gone.</strong> Rotate the admin, LDAP, RADIUS, SNMP and backup credentials stored on the device, and reissue every certificate whose private key it holds.</li>
+<li><strong>Check the servers behind it.</strong> Look for sign-ins to internal apps from the WAF's address and for upload tests or password guessing on admin consoles.</li>
+<li><strong>Hunt in GUI logs</strong> for requests to <code>cgi-bin/fwbcgi</code> with <code>../</code> in the path, config backup downloads and server pool changes. The markers are in the <a href="iocs/">tracker</a>.</li>
+</ol>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>Nov 2025</b>CVE-2025-64446, an earlier FortiWeb login bypass, is exploited. Its fix lands in the builds now affected.</li>
+<li><b>9 Dec 2026</b>Fortinet publishes FG-IR-26-280 for CVE-2026-142383, CVSS 9.8.</li>
+<li><b>13 Dec 2026</b>A public proof-of-concept appears.</li>
+<li><b>14 Dec 2026</b>Fortinet updates the affected version list.</li>
+<li><b>15 Dec 2026</b>Lava's honeypot sees its first exploit request within two hours of going online. Backdoor admin accounts follow.</li>
+<li><b>16 Dec 2026</b>One intruder uses a planted account to steal the configuration and sign in to an internal app. CISA adds the CVE to KEV, due 19 December. Lava publishes its report.</li>
+<li><b>18 Dec 2026</b>ValorOps tracker published with 25 indicators.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://fortiguard.fortinet.com/psirt/FG-IR-26-280" rel="noopener">Fortinet FG-IR-26-280</a></li>
+<li><a href="https://fortiguard.fortinet.com/psirt" rel="noopener">Fortinet PSIRT advisories</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://fortiguard.fortinet.com/psirt/FG-IR-26-280" rel="noopener">Fortinet FG-IR-26-280</a></li>
+<li><a href="https://lava.security/blog/fortiweb-cve-2026-142383-exploited-in-the-wild" rel="noopener">Lava Security: exploited in the wild</a></li>
+<li><a href="https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html" rel="noopener">The Hacker News</a></li>
+<li><a href="https://www.cisa.gov/news-events/alerts/2026/12/16/cisa-adds-22-known-exploited-vulnerabilities-catalog" rel="noopener">CISA adds 22 KEVs, 16 Dec</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

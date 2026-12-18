@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cisco ASA and FTD CVE-2026-131524 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-131524: a CVSS 10.0 VPN web server flaw in Cisco ASA and FTD firewalls, exploited since November and fixed quietly in September. Who is affected, which builds to install and what to check.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=3">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / Cisco ASA</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>Cisco ASA VPN flaw: root on the firewall, <em>fixed quietly in September.</em></h1>
+<p class="lede">A bug in the VPN web server of Cisco's ASA and FTD firewalls lets an attacker with no login run code as root. Cisco saw it exploited in November, but the fix had already shipped in a September hardening release without its own CVE. The public warning came on 16 December.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-131524</div></div><div class="fact"><div class="k">CVSS 3.1</div><div class="v red">10.0</div></div><div class="fact"><div class="k">Workaround</div><div class="v red">None</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="Cisco ASA pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>18 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>CVE-2026-131524 is a heap buffer overflow (CWE-122) in the VPN web server of Cisco Secure Firewall ASA and Secure Firewall Threat Defense (FTD) software. Crafted HTTP requests can crash the device or run code as root. Cisco rated it 10.0 (<code>AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H</code>) in <a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV" rel="noopener">cisco-sa-asaftd-vpn-rce-r4rHZ4QV</a> and lists no workaround.</p>
+<p>The fix is older than the advisory. It shipped on 16 September in a <a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN" rel="noopener">scheduled hardening release</a>, where Cisco now groups bug fixes under shared CVEs. The flaw got its own CVE only once Cisco knew it was being exploited. It was found while working a TAC support case.</p>
+<p>Four more SSL VPN login flaws came out the same day in a <a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x" rel="noopener">separate advisory</a>. They are not known to be exploited, but the September builds do not fix them, so a firewall patched in September can still need an update.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>ASA and FTD with remote-access VPN on.</strong> A device is exposed if it runs an affected release and has SSL VPN (<code>webvpn</code> / <code>enable</code>) or IKEv2 remote-access VPN with client services enabled. The CVE record lists 133 ASA and 60 FTD releases, back to ASA 9.16.1 and FTD 7.0.0.</li>
+<li><strong>ASA 9.18 and earlier, 9.23; FTD 7.2 and earlier, 7.7 and 10.0.</strong> No fixed build. Migrate to a fixed train.</li>
+<li><strong>Not affected:</strong> Secure Firewall Management Center (FMC). Cisco Secure Access was affected and has been fixed in the cloud.</li>
+</ul>
+<p class="callout">For all five flaws at once, install ASA 9.20.4.54, 9.22.3.50 or 9.24.10.3, or the FTD hot fixes 7.4.12-HZ-3, 7.6.10-ES-1 or 10.1.1 (F-2 for the 200 Series, E-1 otherwise). FTD 7.4.13 and 7.6.11 are planned for January 2027. The <a href="https://sec.cloudapps.cisco.com/security/center/softwarechecker.x" rel="noopener">Cisco Software Checker</a> maps any build to what it needs.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Unknown. Cisco's PSIRT "became aware of active exploitation" in November and has not said who, how many organisations, since when or with what result. No indicators have been published, so the <a href="iocs/">tracker</a> holds exposure checks and fixed builds instead of attacker IPs.</p>
+<p>It is at least the third exploited ASA and FTD VPN flaw this year, after the August and October bugs, which could only crash or reload devices. This one runs code as root.</p>
+<p>CISA added it to KEV on 16 December with a 19 December deadline and flagged it for forensic triage, not just patching.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Find exposed firewalls.</strong> Any ASA or FTD with SSL VPN or IKEv2 client services on an internet-facing interface.</li>
+<li><strong>Install the December builds.</strong> They fix the exploited flaw and the four SSL VPN login flaws. A September hardening build covers only the first.</li>
+<li><strong>If you can't update, you are exposed.</strong> There is no workaround. Turning off remote-access VPN removes the vulnerable server, at the cost of the VPN.</li>
+<li><strong>Review, don't just patch.</strong> An update removes the flaw, not an intruder who used it. For devices that sat unpatched with VPN on since September, check for unexpected reloads and crash files, unknown local users, config changes and traffic to unusual hosts, and follow CISA's forensic triage guidance.</li>
+<li><strong>Consider certificate auth.</strong> Tunnel groups that all use certificates with SCEP enrollment disabled are not affected by the four login flaws. That does not help with the exploited one.</li>
+</ol>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>Jun 2026</b>Cisco moves to scheduled hardening releases with grouped CVEs.</li>
+<li><b>Aug, Oct 2026</b>Two other ASA and FTD VPN flaws are exploited, both crash-only.</li>
+<li><b>16 Sep 2026</b>The fix ships in a hardening release, with no CVE of its own.</li>
+<li><b>Nov 2026</b>Cisco PSIRT learns of active exploitation.</li>
+<li><b>16 Dec 2026</b>Cisco publishes CVE-2026-131524 (CVSS 10.0) and four SSL VPN login flaws. CISA adds it to KEV, due 19 December.</li>
+<li><b>18 Dec 2026</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://sec.cloudapps.cisco.com/security/center/softwarechecker.x" rel="noopener">Cisco Software Checker</a></li>
+<li><a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x#fs" rel="noopener">SSL VPN advisory: fixed releases for all five</a></li>
+<li><a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN" rel="noopener">September 2026 hardening advisory</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV" rel="noopener">Cisco cisco-sa-asaftd-vpn-rce-r4rHZ4QV</a></li>
+<li><a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x" rel="noopener">Cisco cisco-sa-asaftd-authbypass-h79qD82x</a></li>
+<li><a href="https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html" rel="noopener">The Hacker News</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+<li><a href="https://www.cve.org/CVERecord?id=CVE-2026-131524" rel="noopener">CVE-2026-131524 record</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>
