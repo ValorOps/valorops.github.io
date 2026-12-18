@@ -4,13 +4,13 @@
     cve: 'CVE-2026-142748', cvss: '9.8', updated: '17 Dec 2026', checked: '17 Dec 2026',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent',
-    links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', 'nemesiis/sensor/'], ['CSV', 'nemesiis/iocs.csv']]
+    links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', '../honeypot/'], ['CSV', 'nemesiis/iocs.csv']]
   }, {
     slug: 'fortimanager', short: 'FortiManager', title: 'FortiManager authentication bypass', status: 'active',
     cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026', checked: '17 Dec 2026',
     summary: 'No-login code execution on the console that manages FortiGate fleets. Exploited on FortiManager 8.0.1 to 8.0.2 and 7.6.8; fixed in 8.0.3 and 7.6.9.',
     tags: 'fortinet fortimanager fortianalyzer fortigate firewall auth bypass cwe-287 msp a_auth_keys',
-    links: [['Brief', 'fortimanager/', true], ['Attack flow', 'fortimanager/flow/'], ['Indicator tracker', 'fortimanager/iocs/'], ['Honeypot sensor', 'nemesiis/sensor/?c=fortimanager'], ['CSV', 'fortimanager/iocs.csv']]
+    links: [['Brief', 'fortimanager/', true], ['Attack flow', 'fortimanager/flow/'], ['Indicator tracker', 'fortimanager/iocs/'], ['Honeypot sensor', '../honeypot/?c=fortimanager'], ['CSV', 'fortimanager/iocs.csv']]
   }, {
     slug: 'softseal', short: 'SoftSeal', title: 'SoftSeal: Microsoft 365 email spoofing', status: 'active',
     cve: 'ADV260002', cvss: '', updated: '15 Dec 2026', checked: '17 Dec 2026',
@@ -22,7 +22,7 @@
     cve: 'CVE-2026-145693', cvss: '9.3', updated: '15 Dec 2026', checked: '17 Dec 2026',
     summary: 'One crafted email runs script in the reader\'s Outlook Web Access session on on-prem Exchange. Exploited, no patch, mitigation only; Exchange 2016 and 2019 will never be fixed.',
     tags: 'microsoft exchange server se 2016 2019 owa outlook web access xss cwe-79 spoofing zero-day eems eomt csp m2 cve-2026-42897 ta488 owareaper void blizzard laundry bear proofpoint kev',
-    links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', 'nemesiis/sensor/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
+    links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', '../honeypot/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
   }, {
     slug: 'vcenter', short: 'vCenter', title: 'VMware vCenter directory auth bypass', status: 'active',
     cve: 'CVE-2026-123903', cvss: '9.8', updated: '17 Dec 2026', checked: '17 Dec 2026',
