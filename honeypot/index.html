@@ -71,7 +71,7 @@
 </section>
 
 <section class="blk" aria-labelledby="h-log">
-<div class="blk-head"><div><div class="eyebrow">Raw feed</div><h2 id="h-log">Every hit, newest first</h2><p>Times are rounded to 5 minutes and the decoy's address is never shown. Source IPs are defanged; <span class="intree">in tracker</span> means the source is already in a campaign's indicator tracker.</p></div>
+<div class="blk-head"><div><div class="eyebrow">Raw feed</div><h2 id="h-log">Every hit, newest first</h2><p>Hits show up about 15 minutes late with times rounded to 10 minutes, and each request appears only as its known shape, never as text an attacker typed. That keeps the feed from being used to find the decoy. Source IPs are defanged; <span class="intree">in tracker</span> means the source is already in a campaign's indicator tracker.</p></div>
 <div class="tools"><button class="btn gold" id="copyIps">Copy exploit source IPs</button><a class="btn" id="feedLink" href="#" download style="display:inline-flex;align-items:center;text-decoration:none">Download feed JSON</a></div></div>
 <div class="tbl"><table><thead><tr><th>Time</th><th>Source</th><th>What</th><th>Request</th><th class="hide-s">ATT&amp;CK</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div style="text-align:center;margin-top:14px"><button class="btn" id="moreRows" type="button" hidden>Show more</button></div>
@@ -80,6 +80,6 @@
 </main>
 <div class="toast" id="toast" role="status"></div>
   <footer class="site"><div class="wrap"><span>Decoy sensor. No real systems or data are exposed.</span><span class="f-links"><a href="../intel/">Intel hub</a> · <a href="../blog/threat-intel-hub-and-honeypot.html">Why I run it</a> · <a href="https://github.com/ValorOps">GitHub</a> · <a href="https://discord.gg/9KfYVspwxW">Discord</a></span></div></footer>
-  <script src="honeypot.js?v=2" defer></script>
+  <script src="honeypot.js?v=3" defer></script>
 </body>
 </html>
