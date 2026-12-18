@@ -8,7 +8,7 @@ const defang=ip=>String(ip||'').replace(/\./g,'[.]');
 const KIND={probe:['Probe','M'],exploit:['Exploit attempt','H'],post:['Post-exploitation','H'],artex:['ARTEX marker','I']};
 const B=document.body.dataset;
 // Campaigns the decoy emulates. Slug matches intel/<slug>/.
-const CAMP={nemesiis:'NemesIIS','fortimanager':'FortiManager','exchange-owa':'Exchange OWA'};
+const CAMP={nemesiis:'NemesIIS','fortimanager':'FortiManager','exchange-owa':'Exchange OWA','fortiweb':'FortiWeb','cisco-asa':'Cisco ASA','vcenter':'vCenter'};
 let ALL=[],EV=[],known=new Map(),timer=null;
 const sel=$('fCamp');
 const q0=new URLSearchParams(location.search).get('c');
