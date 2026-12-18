@@ -72,13 +72,47 @@
     return idx;
   }
   const icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.4 8 9 4.6-.6 8-4.5 8-9V6z"/></svg>';
+  // Palette rows are compact (title, id, status); the full detail lives on the cards below.
   function rowHtml(c, i) {
-    return `<a class="row${i === active ? ' on' : ''}" href="${esc(c.links[0][1])}" data-i="${i}">
-      <span class="ico">${icon}</span>
-      <span><span class="rt">${esc(c.title)}</span><span class="rs" style="display:block"><code>${esc(c.cve)}</code>${c.cvss ? ` · CVSS ${esc(c.cvss)}` : ''} · updated ${esc(c.updated)}${c.checked ? ` · checked ${esc(c.checked)}` : ''}</span><span class="rs" style="display:block">${esc(c.summary)}</span></span>
-      <span class="chip ${CHIP[c.status] || 'closed'}">${esc(LABEL[c.status] || c.status)}</span></a>
-      <div class="links">${c.links.map(([l, h, p]) => `<a class="lk${p ? ' p' : ''}" href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`;
+    return `<a class="row sm${i === active ? ' on' : ''}" href="${esc(c.links[0][1])}" data-i="${i}">
+      <span><span class="rt">${esc(c.title)}</span><span class="rs"><code>${esc(c.cve)}</code>${c.cvss ? ` · CVSS ${esc(c.cvss)}` : ''} · updated ${esc(c.updated)}</span></span>
+      <span class="chip ${CHIP[c.status] || 'closed'}">${esc(LABEL[c.status] || c.status)}</span></a>`;
   }
+  const ORDER = { active: 0, exploitable: 1, closed: 2 };
+  const when = c => new Date(c.updated).getTime() || 0;
+  // Active first, then still exploitable, then closed; most recently updated first within each.
+  const SORTED = CAMPAIGNS.slice().sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || when(b) - when(a));
+  const PALETTE_MAX = 5;
+  function cardHtml(c) {
+    const [brief, ...rest] = c.links;
+    return `<article class="camp" data-status="${esc(c.status)}">
+      <div class="camp-top"><span class="ico">${icon}</span><span class="chip ${CHIP[c.status] || 'closed'}">${esc(LABEL[c.status] || c.status)}</span></div>
+      <h3><a href="${esc(brief[1])}">${esc(c.title)}</a></h3>
+      <div class="camp-id"><code>${esc(c.cve)}</code>${c.cvss ? `<span class="cvss">CVSS ${esc(c.cvss)}</span>` : ''}</div>
+      <p>${esc(c.summary)}</p>
+      <div class="camp-when">Updated ${esc(c.updated)}${c.checked ? ` · checked ${esc(c.checked)}` : ''}</div>
+      <div class="camp-links"><a class="lk p" href="${esc(brief[1])}">${esc(brief[0])}</a>${rest.map(([l, h]) => `<a class="lk" href="${esc(h)}">${esc(l)}</a>`).join('')}</div>
+    </article>`;
+  }
+  const grid = $('cgrid'), filt = $('filt');
+  let fs = 'all';
+  function renderGrid() {
+    if (!grid) return;
+    const list = SORTED.filter(c => fs === 'all' || c.status === fs);
+    grid.innerHTML = list.length ? list.map(cardHtml).join('') : '<div class="empty">No campaigns with this status right now.</div>';
+  }
+  if (filt) {
+    const opts = [['all', 'All', CAMPAIGNS.length]].concat(['active', 'exploitable', 'closed']
+      .map(k => [k, LABEL[k], CAMPAIGNS.filter(c => c.status === k).length]).filter(o => o[2]));
+    filt.innerHTML = opts.map(([k, l, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === fs}">${esc(l)} <span>${n}</span></button>`).join('');
+    filt.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      fs = b.dataset.f;
+      filt.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderGrid();
+    });
+  }
+  renderGrid();
   const eb = $('nowTracking');
   if (eb) {
     const act = CAMPAIGNS.filter(c => c.status === 'active'), ex = CAMPAIGNS.filter(c => c.status === 'exploitable');
@@ -88,18 +122,23 @@
       + (ex.length ? `<span class="sep">·</span><b>${ex.length}</b> still exploitable` : '')
       + (last ? `<span class="sep">·</span>checked ${esc(last.replace(/ \d{4}$/, ''))}` : '');
   }
-  let shown = CAMPAIGNS;
+  let shown = SORTED;
   function render() {
     const t = q.value.trim();
     const toks = t.split(/[\s,;]+/).map(norm).filter(Boolean);
     if (toks.length && toks.every(isIoc)) return checkIocs(toks);
     const s = t.toLowerCase();
-    shown = CAMPAIGNS.filter(c => !s || [c.title, c.cve, c.summary, c.tags].join(' ').toLowerCase().includes(s));
+    const all = SORTED.filter(c => !s || [c.title, c.cve, c.summary, c.tags].join(' ').toLowerCase().includes(s));
+    shown = s ? all : all.slice(0, PALETTE_MAX);
     if (active >= shown.length) active = 0;
+    const more = !s && SORTED.length > shown.length
+      ? `<a class="more" href="#campaigns">See all ${SORTED.length} campaigns <span aria-hidden="true">↓</span></a>` : '';
+    out.classList.toggle('idle', !s);
     out.innerHTML = `<div class="sec">${s ? 'Matching campaigns' : 'Tracked campaigns'}</div><div class="rows">` +
-      (shown.length ? shown.map(rowHtml).join('') : `<div class="empty">No campaign matches "${esc(t)}". Paste an IP or hash to check it against every tracker.</div>`) + '</div>';
+      (shown.length ? shown.map(rowHtml).join('') : `<div class="empty">No campaign matches "${esc(t)}". Paste an IP or hash to check it against every tracker.</div>`) + '</div>' + more;
   }
   async function checkIocs(toks) {
+    out.classList.remove('idle');
     out.innerHTML = '<div class="sec">Checking indicators</div><div class="rows"><div class="empty">Loading tracker data…</div></div>';
     const m = await loadIdx();
     const res = toks.map(t => [t, m.get(t) || m.get(host(t))]);
@@ -116,5 +155,5 @@
     if (e.key === 'Enter') { const a = out.querySelector('.row.on'); if (a) location.href = a.href; }
   });
   document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
-    render();
+  render();
 })();
