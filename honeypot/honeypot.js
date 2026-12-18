@@ -2,7 +2,8 @@
 // Reads the JSON named in <body data-feed> (the nemesiis-sensor-feed Cloudflare Worker):
 // {status, since, updated, events:[{ts, src, asn, cc, kind: probe|exploit|post|artex, campaign, method, path, ua, markers[], attck[], note}]}
 // Privacy: the decoy's own address, ports and location are never in the feed or on this page,
-// and times are shown rounded to 5 minutes.
+// and the Worker publishes hits 15 minutes late, floored to 10 minutes, with requests
+// reduced to known shapes (no attacker-typed text).
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -38,7 +39,7 @@ const norm = e => {
     ua:clean(e.ua, 160), note, markers:(Array.isArray(e.markers) ? e.markers : []).slice(0, 6).map(m => clean(m, 60)),
     attck:(Array.isArray(e.attck) ? e.attck : []).filter(a => /^T\d{4}(\.\d{3})?$/.test(a)), country: e.cc ? regionName(clean(e.cc, 2).toUpperCase()) : 'Unknown'};
 };
-const r5 = t => new Date(Math.floor(t / 3e5) * 3e5);
+const r5 = t => new Date(Math.floor(t / 6e5) * 6e5); // the feed itself is floored to 10 min
 const hhmm = t => r5(t).toTimeString().slice(0, 5);
 const stamp = t => r5(t).toLocaleString(undefined, {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
 const ago = t => { const s = (Date.now() - t) / 1e3; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' };
@@ -66,7 +67,7 @@ function line(e, fast) {
 function boot() {
   scr.innerHTML = '';
   raw('<span style="color:#d4af37">decoy sensor</span> · six personas listening · ' + (feed && feed.status === 'live' ? '<span style="color:#4ade80">live</span>' : '<span style="color:#ffc533">standby</span>'));
-  raw('<span class="t">' + (filter ? 'showing ' + esc(CAMP[filter].name) + ' only · ' : '') + 'newest last · times rounded to 5 min</span>');
+  raw('<span class="t">' + (filter ? 'showing ' + esc(CAMP[filter].name) + ' only · ' : '') + 'newest last · 15 min delay · times rounded to 10 min</span>');
   raw('');
   const recent = EV.slice(0, 16).reverse();
   recent.forEach(e => line(e, true));
@@ -76,7 +77,7 @@ let idleShown = 0;
 function idle(force) {
   if (mode !== 'live' || !EV.length) { if (!EV.length) raw('<span class="idle">no hits logged yet · listening…</span>', 'idle'); return }
   if (!force && Date.now() - idleShown < 3e5) return;
-  if (Date.now() - EV[0].t < 3e5) return;
+  if (Date.now() - EV[0].t < 36e5) return;
   idleShown = Date.now();
   raw(`<span class="idle">${hhmm(Date.now())}  ···      quiet · last hit ${ago(EV[0].t)} · still listening</span>`, 'idle');
 }
