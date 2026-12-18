@@ -63,4 +63,31 @@
   <url>
     <loc>https://valorops.dev/intel/vcenter/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortiweb/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortiweb/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/fortiweb/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/cisco-asa/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/cisco-asa/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/cisco-asa/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/nodejs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/nodejs/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/nodejs/iocs/</loc>
+  </url>
 </urlset>
