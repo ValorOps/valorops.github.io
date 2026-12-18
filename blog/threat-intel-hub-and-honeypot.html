@@ -12,7 +12,7 @@
   <link rel="shortcut icon" href="../favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
 
-  <link rel="stylesheet" href="../assets/styles.css?v=3">
+  <link rel="stylesheet" href="../assets/styles.css?v=4">
   <style>
     /* Blog post specific styles */
     .blog-header {
@@ -225,7 +225,7 @@
   <header class="site">
     <div class="container">
       <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
-      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../experience.html">Experience</a></nav>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../honeypot/" class="hp">Honeypot</a><a href="../experience.html">Experience</a></nav>
     </div>
   </header>
 
@@ -261,7 +261,7 @@
     <article class="blog-content">
       <p>A resume says what you studied. A certification says you passed a test on a given day. Neither one shows a hiring manager what you actually do when a real attack drops on a Tuesday night and nobody has written the playbook yet.</p>
 
-      <p>I wanted something that does show that. So instead of adding another line to a resume, I built two things on this site that anyone can open and poke at: a <a href="../intel/">threat intel hub</a> that tracks live attacks as they happen, and a <a href="../intel/nemesiis/sensor/">honeypot sensor</a> that sits on the open internet and publishes what it catches. This post is about why those exist, how they work, and why I think public, checkable work is the best proof of skill someone getting into security can offer.</p>
+      <p>I wanted something that does show that. So instead of adding another line to a resume, I built two things on this site that anyone can open and poke at: a <a href="../intel/">threat intel hub</a> that tracks live attacks as they happen, and a <a href="../honeypot/">honeypot sensor</a> that sits on the open internet and publishes what it catches. This post is about why those exist, how they work, and why I think public, checkable work is the best proof of skill someone getting into security can offer.</p>
 
       <h2>The problem with "trust me"</h2>
 
@@ -325,7 +325,7 @@
 
       <h3>How a catch reaches the page</h3>
 
-      <p>The decoy writes events to a local log. A small shipper batches them every two minutes and posts them to a Cloudflare Worker, which validates them, enriches the source with ASN and country, and serves the feed the <a href="../intel/nemesiis/sensor/">sensor page</a> reads. The page refreshes every minute and flags any source that is already in one of the indicator trackers. The daily Intel check then promotes new exploitation sources from the sensor into the matching tracker, labeled as coming from this sensor, right next to the vendor reporting.</p>
+      <p>The decoy writes events to a local log. A small shipper batches them every two minutes and posts them to a Cloudflare Worker, which validates them, enriches the source with ASN and country, and serves the feed the <a href="../honeypot/">sensor page</a> reads. The page refreshes every minute and flags any source that is already in one of the indicator trackers. The daily Intel check then promotes new exploitation sources from the sensor into the matching tracker, labeled as coming from this sensor, right next to the vendor reporting.</p>
 
       <p>Building it taught me a few things no course did. Cloudflare's bot protection returns a 403 to Python's default user agent, so the shipper has to identify itself. The free tier of Workers KV allows about a thousand writes a day, which is why the shipper batches every two minutes instead of streaming. And the Worker throws away loopback and private addresses so my own testing never shows up as an "attacker" on the public page.</p>
 
@@ -333,7 +333,7 @@
 
       <p>The sensor went live on December 16, and by that afternoon it was getting hit. In the first nine hours of exploit traffic it logged 104 NemesIIS exploitation attempts. 103 of them came from a single source, and that source rotated through 97 different user agent strings, pretending to be Macs, Windows boxes, Fedora, Knoppix and a Windows XP-era Firefox, all while sending the same cookieless-token payload.</p>
 
-      <p>That one detail is worth the whole project to me. It is a real, first-hand example of why blocking on user agent does nothing against a motivated scanner, and why the shape of the request is what your detection should key on. I did not read that in a report. I watched it happen on my own sensor, and anyone can see it on the <a href="../intel/nemesiis/sensor/">live feed</a>.</p>
+      <p>That one detail is worth the whole project to me. It is a real, first-hand example of why blocking on user agent does nothing against a motivated scanner, and why the shape of the request is what your detection should key on. I did not read that in a report. I watched it happen on my own sensor, and anyone can see it on the <a href="../honeypot/">live feed</a>.</p>
 
       <h2>The lines I will not cross</h2>
 
@@ -370,7 +370,7 @@
 
       <ul>
         <li><a href="../intel/">Intel hub</a>: every tracked campaign and a search across all indicators.</li>
-        <li><a href="../intel/nemesiis/sensor/">Honeypot sensor</a>: the live feed, with tabs for NemesIIS, FortiManager and Exchange OWA.</li>
+        <li><a href="../honeypot/">Honeypot sensor</a>: the live feed, with tabs for NemesIIS, FortiManager and Exchange OWA.</li>
         <li><a href="../intel/nemesiis/iocs/">NemesIIS indicator tracker</a>: the biggest tracker, a good example of what sourcing looks like in practice.</li>
         <li><a href="../intel/nemesiis/flow/">NemesIIS attack flow</a>: the kill chain, mapped to ATT&amp;CK.</li>
       </ul>
