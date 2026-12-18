@@ -26,10 +26,17 @@ try { const dn = new Intl.DisplayNames(['en'], {type:'region'}); regionName = cc
 let ALL = [], EV = [], feed = null, filter = '', lastTs = 0, known = new Map(), mode = 'live', drip = [], hits = [], cur = null;
 const q0 = new URLSearchParams(location.search).get('c'); if (q0 && CAMP[q0]) filter = q0;
 
+// Attacker-controlled text (path, user agent, note, markers) is cleaned before display:
+// control and bidi-override characters removed, length capped, links defanged so
+// nothing typed at the decoy turns into a working link on this page. Rendering also escapes it.
+const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '')
+  .slice(0, n).replace(/\bhttp(s?):\/\//gi, 'hxxp$1://').replace(/(hxxps?:\/\/[^\s/]+)/gi, m => m.replace(/\./g, '[.]'));
 const norm = e => {
   const t = Date.parse(e.ts) || 0, c = CAMP[e.campaign] ? e.campaign : 'nemesiis';
-  const req = ((e.method || '') + ' ' + (e.path || '')).trim() || e.note || '(request)';
-  return {...e, t, campaign:c, kind: KC[e.kind] ? e.kind : 'probe', req, attck: e.attck || [], country: e.cc ? regionName(e.cc) : 'Unknown'};
+  const note = clean(e.note, 300), req = (clean(e.method, 10) + ' ' + clean(e.path, 200)).trim() || note || '(request)';
+  return {ts:e.ts, t, src:clean(e.src, 45), asn:clean(e.asn, 12), cc:clean(e.cc, 2).toUpperCase(), campaign:c, kind: KC[e.kind] ? e.kind : 'probe', req,
+    ua:clean(e.ua, 160), note, markers:(Array.isArray(e.markers) ? e.markers : []).slice(0, 6).map(m => clean(m, 60)),
+    attck:(Array.isArray(e.attck) ? e.attck : []).filter(a => /^T\d{4}(\.\d{3})?$/.test(a)), country: e.cc ? regionName(clean(e.cc, 2).toUpperCase()) : 'Unknown'};
 };
 const r5 = t => new Date(Math.floor(t / 3e5) * 3e5);
 const hhmm = t => r5(t).toTimeString().slice(0, 5);
@@ -108,7 +115,7 @@ function scope() {
   }
   sx.strokeStyle = '#d4af37'; sx.lineWidth = 1.5; sx.shadowColor = '#d4af37'; sx.shadowBlur = 8; sx.stroke(); sx.shadowBlur = 0;
   for (const p of hits) { const x = w * (1 - (now - p.t) / 120000); sx.fillStyle = KC[p.k]; sx.fillRect(x - 1, h - 6, 2, 4) }
-  $('rate').textContent = mode === 'replay' ? 'replaying the log · ' + (rp ? stamp(rp.at) : '') : hits.filter(x => now - x.t < 60000).length + ' hits/min · ' + (feed && feed.status === 'live' ? 'live, checks every minute' : 'standby');
+  $('rate').textContent = mode === 'replay' ? 'replaying the log · ' + (rp ? stamp(rp.at) : '') : hits.filter(x => now - x.t < 60000).length + ' hits/min · ' + (feed && feed.status === 'live' ? 'live, checks every ' + (delay >= 120e3 ? Math.round(delay / 60e3) + ' min while quiet' : 'minute') : 'standby');
   if (!reduced || mode === 'replay') requestAnimationFrame(scope); else setTimeout(scope, 5000);
 }
 
@@ -201,7 +208,7 @@ function pump() {
 }
 let pollT = null;
 async function load(first) {
-  let f = null;
+  let f = null; prevTs = lastTs;
   try { f = await (await fetch(FEED + (FEED.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'})).json() } catch (e) {}
   if (f) feed = f;
   const live = feed && feed.status === 'live';
@@ -216,8 +223,17 @@ async function load(first) {
     if (fresh.length) { lastTs = fresh[fresh.length - 1].t; ALL = evs; EV = filter ? ALL.filter(e => e.campaign === filter) : ALL; drip.push(...fresh) }
     else idle();
   }
-  clearTimeout(pollT); pollT = setTimeout(load, 60e3);
+  // Poll politely: every minute while hits are arriving, slowing to every 5 minutes
+  // when the feed is quiet, and not at all while the tab is hidden.
+  gotNew = !!(f && !first && evs.some(e => e.t > prevTs));
+  delay = !f || first ? 60e3 : gotNew ? 60e3 : Math.min(300e3, delay * 1.5);
+  clearTimeout(pollT); if (!document.hidden) pollT = setTimeout(load, delay);
 }
+let delay = 60e3, gotNew = false, prevTs = 0;
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(pollT);
+  if (!document.hidden) { delay = 60e3; pollT = setTimeout(load, 1500) }
+});
 let rp = null;
 function setMode(m) {
   mode = m; $('mLive').classList.toggle('on', m === 'live'); $('mReplay').classList.toggle('on', m === 'replay');
