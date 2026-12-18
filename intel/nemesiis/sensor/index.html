@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Honeypot sensor, live feed · Dillan Valor Intel</title>
-  <meta name="description" content="Live feed from a decoy server that catches NemesIIS (CVE-2026-142748), FortiManager (CVE-2026-147577) and Exchange OWA activity plus ARTEX agentic attacks: source, request, ATT&CK technique and tracker matches.">
+  <meta name="description" content="Live feed from a decoy server that catches NemesIIS (CVE-2026-142748), FortiManager (CVE-2026-147577), FortiWeb (CVE-2026-142383), Cisco ASA (CVE-2026-131524), vCenter (CVE-2026-123903) and Exchange OWA activity plus ARTEX agentic attacks: source, request, ATT&CK technique and tracker matches.">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
   <link rel="shortcut icon" href="../../../favicon.ico">
@@ -27,10 +27,10 @@
 <div>
 <p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">NemesIIS</a> / Honeypot sensor</p>
 <h1>Honeypot sensor <span class="chip mon" id="state" style="font-size:14px;vertical-align:middle">Standby</span></h1>
-<p class="lede">A decoy server that looks like three targets attackers are hunting right now: IIS with ASP.NET open to NemesIIS (CVE-2026-142748), a FortiManager admin console (CVE-2026-147577) and Exchange Outlook Web Access (CVE-2026-145693). It runs no real application and nothing on it is worth stealing. Every request that goes after one of them is logged and posted here, so defenders can see who is hitting it right now and block them.</p>
+<p class="lede">A decoy server that looks like six targets attackers are hunting right now: IIS with ASP.NET open to NemesIIS (CVE-2026-142748), a FortiManager admin console (CVE-2026-147577), a FortiWeb admin console (CVE-2026-142383), a Cisco ASA VPN portal (CVE-2026-131524), a vCenter appliance and its directory service (CVE-2026-123903) and Exchange Outlook Web Access (CVE-2026-145693). It runs no real application and nothing on it is worth stealing. Every request that goes after one of them is logged and posted here, so defenders can see who is hitting it right now and block them.</p>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk" href="../">Brief</a><a class="lk" href="../flow/">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk p" href="./" aria-current="page">Honeypot sensor</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
 </div>
-<div class="asof"><label for="fCamp" class="finding" style="margin:0">Campaign</label><br><select id="fCamp" aria-label="Campaign" style="margin:4px 0 8px"><option value="">All campaigns</option><option value="nemesiis">NemesIIS</option><option value="fortimanager">FortiManager</option><option value="exchange-owa">Exchange OWA</option></select><br><span id="asof">Loading feed…</span><br>Refreshes every minute while live</div>
+<div class="asof"><label for="fCamp" class="finding" style="margin:0">Campaign</label><br><select id="fCamp" aria-label="Campaign" style="margin:4px 0 8px"><option value="">All campaigns</option><option value="nemesiis">NemesIIS</option><option value="fortimanager">FortiManager</option><option value="exchange-owa">Exchange OWA</option><option value="fortiweb">FortiWeb</option><option value="cisco-asa">Cisco ASA</option><option value="vcenter">vCenter</option></select><br><span id="asof">Loading feed…</span><br>Refreshes every minute while live</div>
 </div></div>
 
 <main class="wrap">
@@ -44,6 +44,9 @@
 <li><b>Post-exploitation</b>: what an attacker tries to run once the decoy pretends the exploit worked, such as <code>whoami</code> or payload downloads.</li>
 <li><b>FortiManager</b>: any request to the admin API without signing in is an exploit attempt, since the decoy never hands out a session. Visits to the login page count as probes.</li>
 <li><b>Exchange OWA</b>: CVE-2026-145693 arrives by email, so the web side shows who is mapping OWA, plus password sprays and older Exchange exploit paths. All are probes.</li>
+<li><b>FortiWeb</b>: a GUI request routed to <code>cgi-bin/fwbcgi</code> or carrying an admin identity header is an exploit attempt. The decoy answers as if it worked, so the next step shows: the backdoor admin name the attacker tries to plant (never its password).</li>
+<li><b>Cisco ASA</b>: Cisco has not published the trigger, so an oversized or binary request to the VPN portal counts as a possible exploit attempt. Portal visits, password sprays and older ASA exploit paths are probes.</li>
+<li><b>vCenter</b>: the bypass runs over LDAP, so the decoy also answers on the directory ports. An SRP login with an all-zero proof is an exploit attempt, and anything sent on that session afterwards, such as adding an admin or asking for the signing key, is post-exploitation. Only names and attribute types are logged, never values. Web visits to the vCenter client are probes.</li>
 <li><b>ARTEX marker</b>: requests or commands with ARTEX fingerprints, such as <code>artex-</code> intent numbers or its baseline 404 probe.</li>
 </ul></div>
 <div class="panel tools2"><h2>Use it</h2>
@@ -66,7 +69,7 @@
       <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
     </div>
   </footer>
-  <script src="sensor.js?v=3" defer></script>
+  <script src="sensor.js?v=4" defer></script>
   <script src="../../../assets/site.js?v=3" defer></script>
 </body>
 </html>
