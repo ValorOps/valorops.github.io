@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Why I Built My Own Terminal: Vormux - Dillan Valor</title>
+  <meta name="description" content="Why I built Vormux, a host-first terminal where every SSH session has a heartbeat, and how Supacode, ZenTerm, Nodeterm, mise and others shaped it.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
+
+  <link rel="stylesheet" href="../assets/styles.css?v=4">
+  <style>
+    /* Blog post specific styles */
+    .blog-header {
+      background: var(--bg-primary);
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blog-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .blog-content h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .blog-content h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1.35rem;
+    }
+
+    .blog-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .blog-content ul, .blog-content ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .blog-content li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .blog-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .blog-content code {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--accent-primary);
+      word-break: break-all;
+    }
+
+    .blog-content pre {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-content pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-secondary);
+    }
+
+    .blog-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      transition: gap 0.2s ease;
+    }
+
+    .back-link:hover {
+      gap: 0.75rem;
+    }
+
+
+
+
+    .stack-list {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .stack-list li {
+      margin-bottom: 0.75rem;
+    }
+
+    .stack-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ioc-table-wrap {
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .ioc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .ioc-table th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .ioc-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .ioc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ioc-table td:first-child {
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .ioc-table code {
+      word-break: break-all;
+    }
+
+    .pull-quote {
+      border-left: 3px solid var(--accent-primary);
+      padding: 0.25rem 0 0.25rem 1.25rem;
+      margin: 1.75rem 0;
+      color: var(--text-primary);
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 768px) {
+
+      .blog-content {
+        padding: 2rem 1rem;
+      }
+
+      .ioc-table th, .ioc-table td {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../honeypot/" class="hp">Honeypot</a><a href="../experience.html">Experience</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="blog-header">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          ← Back to Blog
+        </a>
+        <h1 style="margin-bottom: 1rem;">Why I Built My Own Terminal: Vormux</h1>
+        <div class="blog-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 18, 2026
+          </span>
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            9 min read
+          </span>
+        </div>
+        <p class="lead" style="margin: 0;">Every terminal I looked at was organized around tabs. My work is organized around hosts. So I built one where every session has a pulse, and borrowed a lot of good ideas along the way.</p>
+      </div>
+    </div>
+
+    <article class="blog-content">
+      <p>I spend my days in SSH sessions. Patching a file server, tailing logs on a web box, waiting on a package upgrade on a hypervisor, all at once, all in a pile of tabs that look exactly the same. Sooner or later you switch away from one of them, do something else for ten minutes, and come back to find it sat there the whole time on a prompt you never saw, or hung on a command that stopped printing at minute two.</p>
+
+      <p>Every terminal I have used treats that as your problem. The tab is either open or closed. It does not know whether the thing inside it is working, waiting on you, or stuck. So I built one that does. It is called <a href="https://github.com/ValorOps/Vormux">Vormux</a>, it is free and MIT licensed, and it runs on macOS and Windows. This post is about why I made it, what makes it different, and the other terminals and tools whose ideas shaped it.</p>
+
+      <h2>Why build a terminal at all</h2>
+
+      <p>Building your own terminal sounds like the definition of a yak shave. For years I never gave it a thought. I used the Terminal app that ships with the Mac, day in and day out, and it did the job.</p>
+
+      <p>Then I came across a video about Supacode, a terminal built for running AI coding agents, and it made me ask a question I had never asked before: what actually makes one terminal better than another? There are great ones out there: iTerm2, Ghostty, Windows Terminal, Warp. They are all excellent at the job they were designed for, which is giving one person a fast, good-looking shell.</p>
+
+      <p>That is not quite my job. My job is a list of machines. On a normal day I care less about "tab 4" and more about "is the upgrade on db-01 still moving, and did backup-nas finish." Every terminal I looked at was organized around tabs and windows, and the hosts were something I had to keep track of in my head.</p>
+
+      <p class="pull-quote">I wanted a terminal organized around hosts, where every session has a pulse I can see without switching to it.</p>
+
+      <p>That one idea, a heartbeat on every session, is what started it. Everything else came from asking "what would make this list of machines easier to live with?" and then going to see how other people had already answered that.</p>
+
+      <h2>What makes Vormux different</h2>
+
+      <h3>Every session has a heartbeat</h3>
+
+      <p>Each pane has a thin line along its title bar, and each host in the sidebar has a glow around its box. Green means output is flowing. Amber means a command has gone quiet for five seconds. Red means it has printed nothing for thirty and may be stuck. A slow violet breathing means a password prompt is waiting for you. When a background session gets stuck, asks for a password, or finishes a long command, it floats to the top of the sidebar until you look at it.</p>
+
+      <p>The point is that you can kick off a long job on web-01, move over to db-01, and still see out of the corner of your eye that web-01 has gone red.</p>
+
+      <h3>Hosts first, tabs second</h3>
+
+      <p>The sidebar is split into three lists: local <strong>Workspaces</strong> named after the folder they are in, <strong>Agents</strong> for the AI coding tools installed on the machine (Claude Code, Codex and others), and <strong>Remote Hosts</strong>. Hosts get a live status badge that checks the SSH greeting every few seconds, so you know a box is down before you try to connect. You can import them straight from <code>~/.ssh/config</code>. Sessions keep running in the background whether you are looking at them or not.</p>
+
+      <h3>Nothing installed on the hosts</h3>
+
+      <p>This one is a hard rule for me, and it comes from the security side of my work. A tool I run on my laptop has no business leaving software on a client's servers. Vormux uses the system <code>ssh</code> and your own config, stores no passwords or keys, and leaves nothing behind. To get the heartbeat working on a remote shell, it sends a small script for that one login into a temporary folder, and the shell deletes it the moment it has been read. Your dotfiles are never touched.</p>
+
+      <h3>Sessions that outlive the app</h3>
+
+      <p>If tmux is installed on your Mac, Vormux runs sessions inside it, locally. Quit the app, reopen it, and your shells and SSH connections are still there. Even after a reboot the scrollback and folders come back. Again, nothing runs on the remote side.</p>
+
+      <h2>Standing on other people's shoulders</h2>
+
+      <p>I did not invent most of what is in Vormux, and I do not want to pretend I did. A lot of the work was reading other terminals closely, picking out what fit a host-first tool, and leaving the rest. Here is where the ideas came from.</p>
+
+      <h3>Supacode: sessions that run in the background</h3>
+
+      <p><a href="https://supacode.sh">Supacode</a> is where this started. It is a native Mac terminal built for running coding agents in git worktrees. Its sessions keep working whether you are watching or not, and it tells you when one needs you. That is exactly the behavior I wanted for hosts. Background sessions, "needs you" notifications that float a session to the top, and the command palette all trace back to studying it. My heartbeat glow was the piece I added on top.</p>
+
+      <h3>ZenTerm: the closest thing to what I had in mind</h3>
+
+      <p>Of everything I looked at, <a href="https://zenterm.io">ZenTerm</a> came closest to the terminal I pictured long term, and it shaped the feel of Vormux more than anything else. The calm, native Mac layout, the sidebar split into workspaces and remote hosts, pane titles that show the shell and folder like a Mac terminal tab, the settings gear in the corner. A lot of practical features came from it too: find in scrollback, Keep Awake, importing <code>~/.ssh/config</code>, per-host drawers (say, <code>journalctl -f</code> at the bottom and <code>htop</code> on the right), and small floating tool windows.</p>
+
+      <h3>Nodeterm: seeing everything at once</h3>
+
+      <p><a href="https://nodeterm.dev">Nodeterm</a> puts terminals on a canvas as nodes. That turned into Vormux's <strong>rack view</strong>: every open session as a live, glowing tile on one board you can pan and zoom, which makes the one red session easy to spot among twenty. Sticky notes on hosts, remappable shortcuts, the ⌘K palette and sessions that survive quitting were all on the same list.</p>
+
+      <h3>mise: projects, not just shells</h3>
+
+      <p><a href="https://mise.jdx.dev">mise</a> is not a terminal, it is a dev environment tool, but it changed how Vormux treats local projects. The ⌘K palette lists a project's mise tasks, just recipes, make targets and npm scripts and runs them in a split. Title bars show the tool versions mise sets up (<code>node 24 · python 3.12</code>). Workspaces can have their own environment variables. And because task files come with whatever you clone, the first run from a folder asks before it trusts it, the same way <code>mise trust</code> does.</p>
+
+      <h3>iTerm2, Ghostty and the classics</h3>
+
+      <p>Vormux ships 21 themes: the classic palettes people already know (Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Solarized, One Dark, Rosé Pine), a few originals of my own, and it can import any iTerm2 or Ghostty theme file so you can bring your own. It follows macOS light and dark mode if you want it to.</p>
+
+      <h2>Ideas, not code</h2>
+
+      <p>One thing I was careful about, and that I would tell anyone building something similar: read the license before you read the code. Supacode is under the FSL and Nodeterm is under the BUSL. Both are source-available licenses that restrict building a competing product, so from those I took ideas only and wrote every line myself. ZenTerm and mise are MIT, which is far more permissive, but I still built Vormux's versions from scratch rather than lifting code. Vormux itself is MIT, so anyone can do the same with it.</p>
+
+      <h2>How it got built</h2>
+
+      <p>Vormux is built with Tauri 2, a Rust backend, xterm.js for rendering and plain TypeScript for the interface. The first commit landed on December 9, 2026. Version 0.2.0, with in-app updates and a Windows installer, shipped nine days later.</p>
+
+      <p>That pace was possible because I built it the way I build most things now: with AI coding agents doing much of the typing while I make the calls on what goes in, what stays out and what "done" means. It also made for a good review process. Before the latest round of features, I had five different models (Claude, Codex, Antigravity, Qwen and GPT-OSS) review the app independently. Where several of them flagged the same gap, it went on the list. That is how <strong>Command Marks</strong> got built: jump between commands with ⌘↑ and ⌘↓, copy one command's output with ⇧⌘C, and pull up recent commands with ⇧⌘K.</p>
+
+      <h2>Try it</h2>
+
+      <p>Vormux is early, but I use it every chance I get, and I am always looking for ways to improve it and expand what it can do. If you live in SSH sessions too, I would love to hear what it gets right, what it gets wrong and what you would want it to do next.</p>
+
+      <ul>
+        <li><a href="https://vormux.app">vormux.app</a>: what it does, with screenshots.</li>
+        <li><a href="https://github.com/ValorOps/Vormux/releases/latest">Latest release</a>: the Mac .dmg and the Windows installers.</li>
+        <li><a href="https://github.com/ValorOps/Vormux">Source on GitHub</a>: MIT licensed, issues and pull requests welcome.</li>
+        <li><a href="https://discord.gg/9KfYVspwxW">ValorOps Discord</a>: come tell me what broke.</li>
+      </ul>
+
+      <div class="blog-tags">
+        <span class="blog-tag">vormux</span>
+        <span class="blog-tag">terminal</span>
+        <span class="blog-tag">ssh</span>
+        <span class="blog-tag">sysadmin</span>
+        <span class="blog-tag">tauri</span>
+        <span class="blog-tag">rust</span>
+        <span class="blog-tag">open-source</span>
+        <span class="blog-tag">ai-agents</span>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <div class="container">
+      <span>© <span id="year">2026</span> Dillan Valor · valorops.dev</span>
+      <span class="f-links"><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+      <img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" width="67" height="22">
+    </div>
+  </footer>
+  <script src="../assets/site.js?v=3" defer></script>
+</body>
+</html>
