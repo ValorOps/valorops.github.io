@@ -43,6 +43,9 @@ const r5 = t => new Date(Math.floor(t / 6e5) * 6e5); // the feed itself is floor
 const hhmm = t => r5(t).toTimeString().slice(0, 5);
 const stamp = t => r5(t).toLocaleString(undefined, {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
 const ago = t => { const s = (Date.now() - t) / 1e3; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' };
+// The sensor checks in every 15 min even when nothing hits it, so a quiet log and a dead sensor look different.
+const beat = () => { const u = feed && Date.parse(feed.updated); if (!u) return ''; const ok = Date.now() - u < 45 * 60e3;
+  return `<span style="color:${ok ? '#4ade80' : '#ffc533'}">sensor ${ok ? 'checked in' : 'last seen'} ${ago(u)}</span>` };
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1500) }
 
 /* ---------- terminal ---------- */
@@ -66,7 +69,7 @@ function line(e, fast) {
 }
 function boot() {
   scr.innerHTML = '';
-  raw('<span style="color:#d4af37">decoy sensor</span> · six personas listening · ' + (feed && feed.status === 'live' ? '<span style="color:#4ade80">live</span>' : '<span style="color:#ffc533">standby</span>'));
+  raw('<span style="color:#d4af37">decoy sensor</span> · six personas listening · ' + (feed && feed.status === 'live' ? '<span style="color:#4ade80">live</span>' : '<span style="color:#ffc533">standby</span>') + (beat() ? ' · ' + beat() : ''));
   raw('<span class="t">' + (filter ? 'showing ' + esc(CAMP[filter].name) + ' only · ' : '') + 'newest last · 15 min delay · times rounded to 10 min</span>');
   raw('');
   const recent = EV.slice(0, 16).reverse();
@@ -79,7 +82,7 @@ function idle(force) {
   if (!force && Date.now() - idleShown < 3e5) return;
   if (Date.now() - EV[0].t < 36e5) return;
   idleShown = Date.now();
-  raw(`<span class="idle">${hhmm(Date.now())}  ···      quiet · last hit ${ago(EV[0].t)} · still listening</span>`, 'idle');
+  raw(`<span class="idle">${hhmm(Date.now())}  ···      quiet · last hit ${ago(EV[0].t)} · still listening</span>${beat() ? ' <span class="idle">· </span>' + beat() : ''}`, 'idle');
 }
 
 /* ---------- side panel ---------- */
@@ -124,7 +127,7 @@ function scope() {
 function strip() {
   const srcs = new Set(EV.map(e => e.src)), ex = EV.filter(e => e.kind === 'exploit' || e.kind === 'post').length, cc = new Set(EV.map(e => e.cc).filter(Boolean));
   const since = feed && feed.since ? new Date(feed.since).toLocaleDateString(undefined, {day:'numeric', month:'short'}) : '';
-  const cells = [['live', 'Last hit', EV.length ? ago(EV[0].t) : 'none yet'], ['', 'Hits logged', EV.length + (since ? `<small>since ${since}</small>` : '')], ['', 'Unique attackers', srcs.size], ['', 'Exploit attempts', ex], ['', 'Countries', cc.size]];
+  const cells = [['live', 'Last hit', (EV.length ? ago(EV[0].t) : 'none yet') + (beat() ? `<small>${beat()}</small>` : '')], ['', 'Hits logged', EV.length + (since ? `<small>since ${since}</small>` : '')], ['', 'Unique attackers', srcs.size], ['', 'Exploit attempts', ex], ['', 'Countries', cc.size]];
   $('strip').innerHTML = cells.map(([k, l, v]) => `<div class="${k}"><div class="k">${l}</div><div class="v">${v}</div></div>`).join('');
 }
 function spark(slug) {
