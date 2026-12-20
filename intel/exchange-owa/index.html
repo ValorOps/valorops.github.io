@@ -25,7 +25,7 @@
 <p class="crumbs"><a href="../">Intel</a> / Exchange OWA</p>
 <div class="brief-hero">
 <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
-<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, no patch, mitigation only</span>
+<span class="chip mon"><span class="dot" aria-hidden="true"></span>Still exploitable: no longer tracked daily</span>
 <h1>Exchange OWA zero-day: one email, <em>no patch.</em></h1>
 <p class="lede">An attacker with no account sends a crafted email. When the user opens it in Outlook Web Access, the attacker's script runs in their signed-in session and can read and send mail as them. On-premises Exchange only, and the only defense today is Microsoft's mitigation.</p>
 <div class="facts">
@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 7 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="Exchange OWA pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=exchange-owa">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>15 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
+<p class="meta"><span>Updated <b>20 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
 </div>
 </main>
 
@@ -89,6 +89,7 @@
 <li><b>7 Dec 2026</b>EM service definition and EOMT updated worldwide. CISA adds the CVE to KEV with a 10 December due date and forensic triage for federal agencies.</li>
 <li><b>8 Dec 2026</b>December Exchange SE update ships without a fix for CVE-2026-145693.</li>
 <li><b>15 Dec 2026</b>ValorOps tracker published. Still no patch.</li>
+<li><b>20 Dec 2026</b>No new exploitation reported in 14 days and still no patch. Moved to Still exploitable and no longer checked daily. Keep the mitigation on every server.</li>
 </ul>
 </section>
 </article>
