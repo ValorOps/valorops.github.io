@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>19 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>21 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -56,7 +56,7 @@
 <li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
 <li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch told BleepingComputer that an attacker likely using ARTEX compromised 81 US government servers in under 13 hours. On 16 December the US Justice Department confirmed that attackers in this wave breached a legacy emergency notification system. Unit 42 has also seen the Inception extortion crew use ARTEX.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
-<li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages. Bitdefender's indicator file adds a Mallox ransomware binary dropped as <code>svchost.&lt;random&gt;.exe</code> in System32, next to a Cobalt Strike beacon. watchTowr reports that CISA now marks NemesIIS as known to be used in ransomware campaigns.</li>
+<li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages. Bitdefender's indicator file adds a Mallox ransomware binary dropped as <code>svchost.&lt;random&gt;.exe</code> in System32, next to a Cobalt Strike beacon. watchTowr reports that CISA now marks NemesIIS as known to be used in ransomware campaigns. VMRay found that the Weaxor ransomware dropped through NemesIIS (a Mallox offshoot that renames files to <code>.rox</code>) dumps credentials from LSASS and the SAM database before it encrypts, and sends them to a separate server. Treat every credential on a hit server as stolen, even after a restore.</li>
 </ul>
 </section>
 
@@ -108,6 +108,7 @@
 <li><b>16 Dec 2026</b>The US Justice Department confirms an attack on a legacy emergency notification system. Gambit Security found the attackers' own logs on an ARTEX server, showing files copied on 10 December.</li>
 <li><b>18 Dec 2026</b>Tracker updated to 587 indicators. Added three ARTEX recon user agents from Unit 42, a chisel tunnel, its scheduled task and a hidden webshell path from SOCRadar, and two exploit sources caught by the <a href="../../honeypot/">Valorops honeypot</a> on 17 Dec.</li>
 <li><b>19 Dec 2026</b>Tracker updated to 627 indicators. Added HarfangLab's hashes, payload URLs, relays and persistence names from three intrusion cases, one of them run through ARTEX. HarfangLab now also backs 25 existing rows. Added two new exploit sources caught by the <a href="../../honeypot/">Valorops honeypot</a> on 19 Dec.</li>
+<li><b>21 Dec 2026</b>Tracker updated to 636 indicators. Added VMRay's Weaxor ransomware indicators: two more builds, the check-in URL and C2, the credential exfiltration server, the <code>--tel=2</code> child process, and the ransom contacts. VMRay also backs the existing Weaxor sample and the <code>.rox</code> extension rows.</li>
 </ul>
 </section>
 </article>
@@ -138,6 +139,7 @@
 <li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" rel="noopener">Microsoft advisory</a></li>
 <li><a href="https://www.slcyber.io/research/nemesiis-writeup" rel="noopener">Searchlight Cyber write-up</a></li>
 <li><a href="https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework" rel="noopener">Tenable FAQ</a></li>
+<li><a href="https://www.vmray.com/nemesiis-ransomware-victims-have-a-second-problem-stolen-passwords/" rel="noopener">VMRay: Weaxor credential theft</a></li>
 <li><a href="https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet" rel="noopener">Huntress</a></li>
 <li><a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-responds-to-exploitation-nemesiis/" rel="noopener">CrowdStrike</a></li>
 <li><a href="https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys" rel="noopener">Sophos</a></li>

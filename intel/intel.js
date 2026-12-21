@@ -1,13 +1,13 @@
 (() => {
   const CAMPAIGNS = [{
     slug: 'nemesiis', short: 'NemesIIS', title: 'NemesIIS and ARTEX', status: 'active',
-    cve: 'CVE-2026-142748', cvss: '9.8', updated: '19 Dec 2026', checked: '20 Dec 2026',
+    cve: 'CVE-2026-142748', cvss: '9.8', updated: '21 Dec 2026', checked: '21 Dec 2026',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent',
     links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', '../honeypot/'], ['CSV', 'nemesiis/iocs.csv']]
   }, {
     slug: 'fortimanager', short: 'FortiManager', title: 'FortiManager authentication bypass', status: 'active',
-    cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026', checked: '20 Dec 2026',
+    cve: 'CVE-2026-147577', cvss: '9.6', updated: '15 Dec 2026', checked: '21 Dec 2026',
     summary: 'No-login code execution on the console that manages FortiGate fleets. Exploited on FortiManager 8.0.1 to 8.0.2 and 7.6.8; fixed in 8.0.3 and 7.6.9.',
     tags: 'fortinet fortimanager fortianalyzer fortigate firewall auth bypass cwe-287 msp a_auth_keys',
     links: [['Brief', 'fortimanager/', true], ['Attack flow', 'fortimanager/flow/'], ['Indicator tracker', 'fortimanager/iocs/'], ['Honeypot sensor', '../honeypot/?c=fortimanager'], ['CSV', 'fortimanager/iocs.csv']]
@@ -25,19 +25,19 @@
     links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', '../honeypot/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
   }, {
     slug: 'vcenter', short: 'vCenter', title: 'VMware vCenter directory auth bypass', status: 'active',
-    cve: 'CVE-2026-123903', cvss: '9.8', updated: '17 Dec 2026', checked: '20 Dec 2026',
+    cve: 'CVE-2026-123903', cvss: '9.8', updated: '17 Dec 2026', checked: '21 Dec 2026',
     summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. CISA KEV, due 18 Dec.',
     tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 cve-2026-123890 hive pro ai-assisted kev esxi',
     links: [['Brief', 'vcenter/', true], ['Attack flow', 'vcenter/flow/'], ['Indicator tracker', 'vcenter/iocs/'], ['CSV', 'vcenter/iocs.csv']]
   }, {
     slug: 'fortiweb', short: 'FortiWeb', title: 'FortiWeb GUI authentication bypass', status: 'active',
-    cve: 'CVE-2026-142383', cvss: '9.8', updated: '18 Dec 2026', checked: '20 Dec 2026',
+    cve: 'CVE-2026-142383', cvss: '9.8', updated: '18 Dec 2026', checked: '21 Dec 2026',
     summary: 'One unauthenticated request to the FortiWeb admin GUI acts as the built-in admin. Exploited from 15 Dec to plant backdoor admins that survive the patch; one intruder stole the WAF config and signed in to internal apps. CISA KEV, due 19 Dec.',
     tags: 'fortinet fortiweb waf web application firewall path traversal cwe-22 auth bypass fwbcgi backdoor admin fg-ir-26-280 lava security cve-2025-64446 kev',
     links: [['Brief', 'fortiweb/', true], ['Attack flow', 'fortiweb/flow/'], ['Indicator tracker', 'fortiweb/iocs/'], ['CSV', 'fortiweb/iocs.csv']]
   }, {
     slug: 'cisco-asa', short: 'Cisco ASA', title: 'Cisco ASA and FTD VPN code execution', status: 'active',
-    cve: 'CVE-2026-131524', cvss: '10.0', updated: '18 Dec 2026', checked: '20 Dec 2026',
+    cve: 'CVE-2026-131524', cvss: '10.0', updated: '18 Dec 2026', checked: '21 Dec 2026',
     summary: 'No-login code execution as root through the remote-access VPN web server on ASA and FTD firewalls. Exploited since November; the fix shipped quietly in September, but four more VPN flaws need the December builds. CISA KEV, due 19 Dec.',
     tags: 'cisco asa ftd secure firewall threat defense firepower anyconnect ssl vpn webvpn ikev2 remote access heap overflow cwe-122 rce root cscwu17860 cve-2026-131525 cve-2026-131526 cve-2026-131527 cve-2026-131529 hardening release kev',
     links: [['Brief', 'cisco-asa/', true], ['Attack flow', 'cisco-asa/flow/'], ['Indicator tracker', 'cisco-asa/iocs/'], ['CSV', 'cisco-asa/iocs.csv']]
