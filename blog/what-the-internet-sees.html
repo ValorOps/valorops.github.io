@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What the Internet Sees: A Weekly Attack Surface Scan - Dillan Valor</title>
+  <meta name="description" content="Replacing an OSINT dashboard nobody opened with a weekly off-site BBOT and nmap scan that only alerts on confirmed changes, and what its first run found.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
+
+  <link rel="stylesheet" href="../assets/styles.css?v=4">
+  <style>
+    /* Blog post specific styles */
+    .blog-header {
+      background: var(--bg-primary);
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blog-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .blog-content h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .blog-content h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1.35rem;
+    }
+
+    .blog-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .blog-content ul, .blog-content ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .blog-content li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .blog-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .blog-content code {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--accent-primary);
+      word-break: break-all;
+    }
+
+    .blog-content pre {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-content pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-secondary);
+    }
+
+    .blog-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      transition: gap 0.2s ease;
+    }
+
+    .back-link:hover {
+      gap: 0.75rem;
+    }
+
+
+
+
+    .stack-list {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+      margin: 1.5rem 0;
+    }
+    .pull-quote {
+      border-left: 3px solid var(--accent-primary);
+      padding: 0.25rem 0 0.25rem 1.25rem;
+      margin: 1.75rem 0;
+      color: var(--text-primary);
+      font-style: italic;
+      line-height: 1.55;
+    }
+    .fig { margin: 2.25rem 0; background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 12px; padding: 1.5rem; box-shadow: var(--edge); }
+    .fig figcaption { color: var(--text-muted); font-size: .85rem; margin-top: 1rem; line-height: 1.5; }
+    .fig svg { width: 100%; height: auto; display: block; }
+    .fig .lbl { font: 600 13px var(--font-text); fill: var(--ink); }
+    .fig .sub { font: 400 11px var(--font-mono); fill: var(--ink-dim); }
+    .fig .cap { font: 600 10px var(--font-text); fill: var(--accent); letter-spacing: .12em; }
+    .flow-dot { fill: var(--accent); }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes pulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+    .step { border: 1px solid var(--hairline); border-radius: 10px; padding: 1rem; background: var(--surface-2); position: relative; }
+    .step b { display: block; color: var(--accent); font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; margin-bottom: .35rem; }
+    .step span { color: var(--text-secondary); font-size: .9rem; line-height: 1.45; display: block; }
+    .step.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-dim), 0 0 24px -6px var(--accent); }
+    .finds { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .find { border: 1px solid var(--hairline); border-radius: 10px; padding: 1.1rem; background: var(--surface-2); }
+    .find .tag { display: inline-block; font: 700 .68rem var(--font-mono); letter-spacing: .1em; color: var(--alert); background: var(--alert-dim); padding: .15rem .5rem; border-radius: 4px; margin-bottom: .6rem; }
+    .find .rec { font-family: var(--font-mono); font-size: .82rem; color: var(--ink); word-break: break-all; margin-bottom: .5rem; }
+    .find p { margin: 0 !important; font-size: .9rem; }
+    .term { background: #07080a; border: 1px solid var(--hairline); border-radius: 10px; overflow: hidden; }
+    .term-bar { display: flex; align-items: center; gap: .4rem; padding: .55rem .8rem; border-bottom: 1px solid var(--hairline); }
+    .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a2d33; display: block; }
+    .term-bar span { margin-left: .5rem; color: var(--ink-dim); font: .75rem var(--font-mono); }
+    .term pre { margin: 0 !important; border: 0 !important; background: none !important; padding: 1rem !important; font-size: .8rem; line-height: 1.6; min-height: 11.5rem; }
+    .term .add { color: var(--ok); } .term .del { color: var(--alert); } .term .dim { color: var(--ink-dim); } .term .hl { color: var(--accent-2); }
+    .toggle { display: inline-flex; border: 1px solid var(--hairline-2); border-radius: 999px; padding: 3px; margin-bottom: 1rem; background: var(--surface-2); }
+    .toggle button { font: 600 .82rem var(--font-text); color: var(--ink-soft); background: none; border: 0; padding: .45rem 1rem; border-radius: 999px; cursor: pointer; }
+    .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+    .phone { width: 100%; max-width: 360px; margin: 0 auto; background: #050506; border: 1px solid var(--hairline-2); border-radius: 28px; padding: 18px 14px 22px; }
+    .phone-time { text-align: center; font: 600 2.6rem var(--font-display); color: var(--ink); margin: .2rem 0 1rem; letter-spacing: -.02em; }
+    .note { background: rgba(40,42,48,.85); border-radius: 16px; padding: .8rem .9rem; margin-bottom: .6rem; }
+    .note-h { display: flex; justify-content: space-between; color: var(--ink-dim); font-size: .72rem; margin-bottom: .25rem; }
+    .note-t { color: var(--ink); font-weight: 600; font-size: .9rem; }
+    .note-b { color: var(--ink-soft); font: .74rem/1.45 var(--font-mono); margin-top: .2rem; word-break: break-all; }
+    .mock { border: 1px solid var(--hairline); border-radius: 10px; overflow: hidden; background: #121110; }
+    .mock-h { padding: 1rem 1.1rem .4rem; }
+    .mock-h small { color: #c9a45c; letter-spacing: .14em; font-size: .62rem; font-weight: 700; }
+    .mock-h div { color: #ece6da; font: 700 1.25rem var(--font-display); }
+    .tiles { display: grid; grid-template-columns: repeat(4,1fr); gap: .5rem; padding: .6rem 1.1rem; }
+    .tile { border: 1px solid #2e2a24; border-radius: 8px; padding: .55rem .65rem; background: #1b1916; }
+    .tile small { color: #9a9183; font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; display: block; }
+    .tile b { color: #ece6da; font-size: 1.35rem; } .tile.hot b { color: #c4663f; }
+    .mrow { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .5rem; padding: .45rem 1.1rem; border-top: 1px solid #24211c; font-size: .74rem; color: #cfc7b8; }
+    .mrow code { background: none !important; padding: 0 !important; color: #ece6da !important; font-size: .72rem !important; }
+    .ok { color: #5f9e8f; } .warn { color: #d9a441; } .bad { color: #c4663f; }
+    .ports { display: grid; grid-template-columns: repeat(64, 1fr); gap: 2px; }
+    .ports i { aspect-ratio: 1; background: #1d2026; border-radius: 1px; display: block; }
+    .ports i.scan { background: var(--accent-2); box-shadow: 0 0 6px var(--accent); }
+    .ports i.done { background: rgba(74,222,128,.22); transition: background .6s ease; }
+    .ports-meta { display: flex; justify-content: space-between; font: .8rem var(--font-mono); color: var(--ink-dim); margin-bottom: .75rem; }
+    .ports-meta b { color: var(--ok); font-weight: 600; }
+    .fig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 760px) { .fig-scroll svg { min-width: 640px; } .steps, .tiles { grid-template-columns: repeat(2,1fr); } .finds { grid-template-columns: 1fr; } .mrow { grid-template-columns: 1fr; gap: .1rem; } .ports { grid-template-columns: repeat(32, 1fr); } }
+    @media (prefers-reduced-motion: reduce) { .pulse, .flow { animation: none !important; } .flow-dot { display: none; } }
+    @media (max-width: 768px) {
+      .blog-content {
+        padding: 2rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../honeypot/" class="hp">Honeypot</a><a href="../experience.html">Experience</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="blog-header">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          ← Back to Blog
+        </a>
+        <h1 style="margin-bottom: 1rem;">What the Internet Sees: A Weekly Attack Surface Scan That Only Speaks Up When Something Changes</h1>
+        <div class="blog-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 23, 2026
+          </span>
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            10 min read
+          </span>
+        </div>
+        <p class="lead" style="margin: 0;">I retired an OSINT dashboard I never opened and replaced it with a scan that runs from off-site every Sunday and stays quiet unless something changed. Its first run found two records from retired projects still pointing at live infrastructure.</p>
+      </div>
+    </div>
+    <article class="blog-content">
+      <p class="pull-quote" style="font-style:normal;font-size:.95rem">Every hostname, IP address and record in this post is a placeholder. The domains are the reserved <code>example.*</code> names and the addresses come from the documentation ranges. The findings are real; the names are not.</p>
+
+      <p>For a while I had SpiderFoot running on a small VPS. It is a capable OSINT tool, and I barely used it. Every time I opened it I got a wall of results, most of it true and almost none of it something I could act on that day. A security tool you have to remember to open is a tool you stop opening.</p>
+      <p>What I actually wanted was narrower: tell me when my public footprint changes. A new hostname, a record that suddenly points somewhere else, a site that stopped redirecting to HTTPS, a port that opened on my home connection. If nothing changed, I do not want to hear about it at all.</p>
+      <p>So I rebuilt it around that idea. A weekly scan from outside the house, compared against the last state I confirmed, with a push notification only when the difference is real.</p>
+
+      <figure class="fig">
+        <div class="fig-scroll"><svg viewBox="0 0 760 300" role="img" aria-label="Architecture: an off-site server scans public hostnames and the home IP from the outside, and pushes alerts to a phone">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d4af37"/></marker>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#757d88"/></marker>
+          </defs>
+          <rect x="10" y="40" width="230" height="220" rx="12" fill="#171a1f" stroke="#d4af37" stroke-opacity=".6"/>
+          <text x="28" y="66" class="cap">OFF-SITE VPS</text>
+          <rect x="28" y="82" width="194" height="40" rx="8" fill="#0a0b0d" stroke="rgba(236,238,241,.18)"/><text x="42" y="107" class="lbl">BBOT container</text>
+          <rect x="28" y="130" width="194" height="40" rx="8" fill="#0a0b0d" stroke="rgba(236,238,241,.18)"/><text x="42" y="155" class="lbl">nmap container</text>
+          <rect x="28" y="178" width="194" height="40" rx="8" fill="#0a0b0d" stroke="rgba(236,238,241,.18)"/><text x="42" y="203" class="lbl">diff + report + alert</text>
+          <text x="28" y="243" class="sub">read-only · no caps · non-root</text>
+
+          <rect x="300" y="40" width="160" height="220" rx="12" fill="none" stroke="rgba(236,238,241,.18)" stroke-dasharray="4 5"/>
+          <text x="345" y="66" class="cap">INTERNET</text>
+
+          <rect x="520" y="40" width="230" height="100" rx="12" fill="#171a1f" stroke="rgba(236,238,241,.18)"/>
+          <text x="538" y="66" class="cap">PUBLIC SITES</text>
+          <text x="538" y="92" class="sub">www.example.com</text>
+          <text x="538" y="110" class="sub">app.example.net</text>
+          <text x="538" y="128" class="sub">mta-sts.example.org</text>
+
+          <rect x="520" y="160" width="230" height="100" rx="12" fill="#171a1f" stroke="rgba(236,238,241,.18)"/>
+          <text x="538" y="186" class="cap">HOME</text>
+          <text x="538" y="212" class="sub">203.0.113.42 (router)</text>
+          <text x="538" y="230" class="sub">desktop on the tailnet</text>
+
+          <path id="p1" d="M240 102 C 380 102, 400 90, 518 90" fill="none" stroke="#d4af37" stroke-width="1.5" marker-end="url(#ar)"/>
+          <path id="p2" d="M240 150 C 380 150, 400 200, 518 200" fill="none" stroke="#d4af37" stroke-width="1.5" marker-end="url(#ar)"/>
+          <path d="M518 236 C 400 236, 380 210, 242 200" fill="none" stroke="#757d88" stroke-width="1.2" stroke-dasharray="3 4" marker-end="url(#ar2)"/>
+          <text x="290" y="282" class="sub">dashed: the tailnet link reveals the current home IP</text>
+          <circle r="4" class="flow-dot"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+          <circle r="4" class="flow-dot"><animateMotion dur="3.6s" begin="1s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+        </svg></div>
+        <figcaption>Everything runs outside the house and looks in. The VPS can reach the public internet and the alert channel, but nothing on it has a route back into the home network.</figcaption>
+      </figure>
+
+      <h2>Why run it from outside</h2>
+      <p>Everything else in my lab lives in one house. If the power, the internet connection or the router goes down, every monitor inside goes down with it. Scanning from inside also tells you very little about what an attacker sees, because you are looking from behind your own firewall.</p>
+      <p>The VPS already ran my off-site monitoring (Uptime Kuma and a self-hosted ntfy server for push alerts), so the scanner moved in next to them. The trust only goes one way: my devices can reach the VPS over Tailscale, and the VPS has no grants back into anything at home.</p>
+
+      <h2>Running a scanner without trusting it</h2>
+      <p>I replaced SpiderFoot with <a href="https://github.com/blacklanternsecurity/bbot">BBOT</a> run headless. A scanner spends its whole life parsing input that strangers control: web pages, certificates, DNS answers. BBOT itself had three path traversal CVEs fixed in mid-2026. So I treat it like untrusted code:</p>
+      <ul class="stack-list">
+        <li><strong>Pinned by digest</strong>, so an upstream image change cannot slip in between runs.</li>
+        <li><strong>Non-root, read-only filesystem, every Linux capability dropped</strong>, and no new privileges.</li>
+        <li><strong>Memory and CPU capped</strong> well below what the box has, because the same box runs the alerting. A runaway scan should never take down the thing that tells me something is wrong.</li>
+        <li><strong>Download-type modules turned off.</strong> They are the ones the CVEs lived in, and I do not need them.</li>
+      </ul>
+      <p>The first dry run failed in the best possible way. BBOT tried to install two system packages at scan time and asked for a sudo password, and the container had nothing to give it. The fix was to bake those packages into the image and run with <code>--no-deps</code>, so nothing gets installed while a scan is running. If a tool needs root at runtime to do its job, that is something to design out, not grant.</p>
+
+      <h2>Scope: what it touches and what it leaves alone</h2>
+      <p>The domain scan only looks at names under my own domains. It does certificate transparency lookups, DNS, plain HTTP and HTTPS requests at ten per second, and BBOT's subdomain takeover checks. Two things are deliberately missing:</p>
+      <ul>
+        <li><strong>No port scans of my hosting.</strong> My sites sit behind a CDN and on platforms like a static host and a container service. Those addresses belong to the provider, not me, so they are not mine to port scan.</li>
+        <li><strong>No DNS brute forcing.</strong> It is noisy, and it is a good way to earn an abuse complaint against the VPS.</li>
+      </ul>
+      <p>That restraint has a cost, and I found it on the first run. Certificate logs missed several of my live hostnames, most likely because they sit behind wildcard certificates, which never name the individual host. So the preset also gets a hand-kept list of known hostnames as starting points.</p>
+
+      <h2>What the first scan found</h2>
+      <p>Two records that had no business being there, both left behind by projects I had already shut down:</p>
+      <div class="finds">
+        <div class="find">
+          <span class="tag">STALE A RECORD</span>
+          <div class="rec">agent.example.org → 198.51.100.7</div>
+          <p>An old agent platform's hostname, still pointing at the public IP of the very server doing the scanning. The firewall was dropping the traffic, but nothing should be sending public traffic at that box at all.</p>
+        </div>
+        <div class="find">
+          <span class="tag">DANGLING CNAME</span>
+          <div class="rec">osint.example.org → (deleted tunnel)</div>
+          <p>The old SpiderFoot hostname, pointing at a tunnel that no longer existed, with its access policy still configured. Records that point at something you no longer control are what subdomain takeovers are made of.</p>
+        </div>
+      </div>
+      <p>Both came out of DNS that night, along with the orphaned access policy. Neither was dangerous yet. Both were exactly the kind of thing that sits unnoticed for a year, and they turned up the first time anything looked.</p>
+
+      <h2>Making the diff quiet</h2>
+      <p>The hard part of a change alert is not finding changes. It is not crying wolf. Two scans run back to back, with nothing changing in between, still came out "different": every page hash, response header and timestamp moved. If I alerted on that, I would mute the channel within a week.</p>
+      <figure class="fig">
+        <div class="toggle" role="group" aria-label="Diff view">
+          <button type="button" data-view="raw" aria-pressed="true">Raw comparison</button>
+          <button type="button" data-view="clean" aria-pressed="false">What gets tracked</button>
+        </div>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>run-a vs run-b (nothing actually changed)</span></div>
+<pre id="diffview" aria-live="polite"></pre>
+        </div>
+        <figcaption>Two runs back to back. The raw comparison is all noise. Tracking only the parts that mean something leaves nothing to report, which is the correct answer.</figcaption>
+      </figure>
+      <p>The diff tool tracks four things per name, in scope only: whether the hostname exists, its CNAME, MX and NS records, each URL's status code and redirect target, and any findings with their severity. Everything else is ignored. Then three rules keep it honest:</p>
+      <div class="steps" id="steps">
+        <div class="step"><b>01 SCAN</b><span>Compare against the last confirmed state.</span></div>
+        <div class="step"><b>02 CONFIRM</b><span>A change triggers a second scan. Only what shows up twice counts.</span></div>
+        <div class="step"><b>03 ALERT</b><span>Push the short diff to the phone. Findings above info get high priority.</span></div>
+        <div class="step"><b>04 COMMIT</b><span>The baseline moves only after the alert is delivered.</span></div>
+      </div>
+      <p style="margin-top:1.25rem">That last rule matters more than it looks. If the alert fails to send, the old baseline stays, so next week's run sees the same change and tries again. A change is never silently absorbed.</p>
+
+      <h2>Proving it works</h2>
+      <p>I do not trust an alert path I have not watched fire. So before calling it done I ran three tests: a forced failure to make sure a broken scan pages me, a normal run to make sure a quiet week stays quiet, and a real change. For the real change I turned on forced HTTPS for one domain, which had been serving its plain HTTP version without redirecting.</p>
+      <figure class="fig">
+        <div class="phone" aria-label="Phone lock screen showing two alerts">
+          <div class="phone-time">1:11</div>
+          <div class="note"><div class="note-h"><span>ntfy · outpost-alerts</span><span>now</span></div>
+            <div class="note-t">🔍 Attack surface changed</div>
+            <div class="note-b">CHANGED URL http://example.com/<br>[200] =&gt; [301 -&gt; https://example.com/]</div></div>
+          <div class="note"><div class="note-h"><span>ntfy · outpost-alerts</span><span>21m ago</span></div>
+            <div class="note-t">⚠️ Attack surface scan failed</div>
+            <div class="note-b">The weekly scan did not finish.</div></div>
+        </div>
+        <figcaption>The two alerts from testing night, recreated with placeholder names. The change alert arrived about fifteen minutes after the run started: one scan, a confirming scan, then the push.</figcaption>
+      </figure>
+
+      <h2>The home connection</h2>
+      <p>Domains are only half of it. The other half is the house itself: did something open a port on my home connection? A router setting, a device with UPnP, a forwarded port someone forgot about. For that, a second job runs a full TCP connect scan of all 65,535 ports against my home IP once a week, from the same VPS, in its own locked-down nmap container.</p>
+      <figure class="fig">
+        <div class="ports-meta"><span>ports scanned <span id="pcount">0</span> / 65,535</span><span>open: <b>0</b></span></div>
+        <div class="ports" id="ports" aria-hidden="true"></div>
+        <figcaption>One square per 64 ports (1,024 squares for all 65,535). Every one came back closed or filtered. TCP only: a UDP scan needs raw sockets, which the container does not get.</figcaption>
+      </figure>
+      <p>The interesting problem was the address. Residential IPs change, and scanning a stale one means scanning a stranger. So the job never stores the IP as configuration. It reads it at scan time from the live Tailscale connection between the VPS and my desktop at home: if the two are talking directly, the address the VPS sees the desktop's traffic coming from is my home IP. If the connection is relayed, or the desktop is offline, there is no trustworthy answer, so the scan skips itself and the alert says why. A changed address gets its own alert.</p>
+      <p>Two checks before turning it on. First, carrier-grade NAT: some ISPs put many homes behind one shared address, and scanning that would mean scanning the ISP. My router's WAN address matched the public one, so the address is mine alone. Second, read your VPS provider's acceptable use policy. Some ban port scanning from their servers even against addresses you own.</p>
+      <p>The first scan took a little over seven minutes and found zero open TCP ports. That is the answer you want, and now I get told the week it stops being true.</p>
+
+      <h2>One page that shows all of it</h2>
+      <p>Alerts are for me. People kept asking what the thing actually does, so after every run the VPS also rebuilds a single self-contained report page, served only on my tailnet.</p>
+      <figure class="fig">
+        <div class="mock">
+          <div class="mock-h"><small>EXTERNAL ATTACK SURFACE</small><div>What the internet sees</div></div>
+          <div class="tiles">
+            <div class="tile"><small>Hostnames</small><b>11</b></div>
+            <div class="tile"><small>Risk findings</small><b>0</b></div>
+            <div class="tile hot"><small>Checks to fix</small><b>2</b></div>
+            <div class="tile"><small>Open home ports</small><b>0</b></div>
+          </div>
+          <div class="mrow"><code>www.example.com</code><span><span class="ok">●</span> 200 over HTTPS</span><span><span class="ok">●</span> redirects to HTTPS</span></div>
+          <div class="mrow"><code>app.example.net</code><span><span class="ok">●</span> 200 over HTTPS</span><span><span class="ok">●</span> redirects to HTTPS</span></div>
+          <div class="mrow"><code>mta-sts.example.org</code><span><span class="warn">▲</span> 404 · page not found</span><span><span class="bad">■</span> MTA-STS policy unreachable</span></div>
+          <div class="mrow"><code>example.org mail</code><span><span class="ok">●</span> SPF -all · DMARC quarantine</span><span><span class="ok">●</span> TLS reporting on</span></div>
+        </div>
+        <figcaption>A trimmed recreation of the report with placeholder names. The real page also has the change history and a plain-language "how this works" section, and prints cleanly to PDF.</figcaption>
+      </figure>
+      <p>It covers every hostname with where it is hosted, whether HTTPS and redirects behave, mail security for each domain checked live (SPF, DMARC, MTA-STS and TLS reporting), findings, the home port scan and a timeline of every change. The timeline is the part people like, because it tells a story: the cleanup, the baseline, the HTTPS change being caught.</p>
+      <p>It also earned its keep the first time it rendered. One domain advertised an MTA-STS policy, but the host serving it presented a certificate for a different name, so no mail server could fetch the policy. Mail still flowed. The protection I thought I had just was not there, and nothing would ever have told me.</p>
+
+      <h2>What I would tell anyone copying this</h2>
+      <ul>
+        <li><strong>Alert on change, not on state.</strong> A list of everything that is true gets ignored. A two-line diff on a Sunday morning gets read.</li>
+        <li><strong>Confirm before you alert.</strong> One extra scan costs a few minutes and saves the channel's credibility.</li>
+        <li><strong>Scope it like it is someone else's network.</strong> Your hosting provider's IPs and your ISP's NAT are not yours to scan.</li>
+        <li><strong>Run the scanner like it is hostile.</strong> It reads hostile input for a living.</li>
+        <li><strong>Look at your own DNS once with fresh eyes.</strong> I was sure mine was clean. It was not.</li>
+      </ul>
+      <p>Next up: the same setup for more than one set of domains, with a short monthly summary each, and my local agent reading the weekly diff and explaining it in plain language. That will be its own post.</p>
+
+      <div class="blog-tags">
+        <span class="blog-tag">attack-surface</span>
+        <span class="blog-tag">bbot</span>
+        <span class="blog-tag">nmap</span>
+        <span class="blog-tag">osint</span>
+        <span class="blog-tag">homelab</span>
+        <span class="blog-tag">dns</span>
+        <span class="blog-tag">monitoring</span>
+        <span class="blog-tag">ntfy</span>
+      </div>
+    </article>
+  </main>
+  <script>
+  (function () {
+    var raw = [
+      '<span class="dim">--- run-a/output.json</span>',
+      '<span class="dim">+++ run-b/output.json</span>',
+      '<span class="del">- URL https://www.example.com/  body_md5 3f9c41…  header_md5 77ab02…</span>',
+      '<span class="add">+ URL https://www.example.com/  body_md5 3f9c41…  header_md5 c1e8d9…</span>',
+      '<span class="del">- URL http://example.net/      header_md5 0b6e55…  timestamp 05:38:53</span>',
+      '<span class="add">+ URL http://example.net/      header_md5 9d40a1…  timestamp 05:41:22</span>',
+      '<span class="add">+ DNS_NAME github.com          (out of scope, seen once)</span>',
+      '<span class="del">- URL https://app.example.net/  header_md5 5a77c3…</span>',
+      '<span class="add">+ URL https://app.example.net/  header_md5 e2014f…</span>',
+      '<span class="dim">  … 41 more lines like this</span>'
+    ].join('\n');
+    var clean = [
+      '<span class="dim">$ asm-diff baseline.json run-b.json</span>',
+      '',
+      '<span class="hl">No changes (44 items tracked)</span>',
+      '',
+      '<span class="dim"># tracked per in-scope name:</span>',
+      '<span class="dim">#   hostname exists · CNAME / MX / NS</span>',
+      '<span class="dim">#   URL status + redirect target · findings + severity</span>',
+      '<span class="dim"># ignored: hashes, headers, timestamps, out-of-scope names</span>'
+    ].join('\n');
+    var view = document.getElementById('diffview');
+    var btns = document.querySelectorAll('.toggle button');
+    function show(which) {
+      view.innerHTML = which === 'raw' ? raw : clean;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === which)); });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.view); }); });
+    show('raw');
+
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var steps = document.querySelectorAll('#steps .step'), i = 0;
+    if (!still) setInterval(function () { steps.forEach(function (s, n) { s.classList.toggle('on', n === i); }); i = (i + 1) % steps.length; }, 1600);
+    else steps[0].classList.add('on');
+
+    var grid = document.getElementById('ports'), cells = [];
+    for (var k = 0; k < 1024; k++) { var c = document.createElement('i'); grid.appendChild(c); cells.push(c); }
+    if (!still && 'IntersectionObserver' in window) {
+      var done = false;
+      new IntersectionObserver(function (es) {
+        if (done || !es[0].isIntersecting) return; done = true;
+        var n = 0, pc = document.getElementById('pcount'), t = setInterval(function () {
+          for (var j = 0; j < 16 && n < cells.length; j++, n++) { (function (c) { c.className = 'scan'; setTimeout(function () { c.className = 'done'; }, 180); })(cells[n]); }
+          pc.textContent = Math.min(65535, n * 64).toLocaleString();
+          if (n >= cells.length) clearInterval(t);
+        }, 40);
+      }, { threshold: .4 }).observe(grid);
+    } else { cells.forEach(function (c) { c.className = 'done'; }); document.getElementById('pcount').textContent = '65,535'; }
+  })();
+  </script>
+  <footer class="site">
+    <div class="container">
+      <span>© <span id="year">2026</span> Dillan Valor · valorops.dev</span>
+      <span class="f-links"><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+      <img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" width="67" height="22">
+    </div>
+  </footer>
+  <script src="../assets/site.js?v=3" defer></script>
+</body>
+</html>
