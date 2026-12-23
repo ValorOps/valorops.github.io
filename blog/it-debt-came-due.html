@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The IT Debt Came Due, and AI Didn't Run Up the Bill - Dillan Valor</title>
+  <meta name="description" content="Every week brings another zero-day, and AI gets the blame. An MSP engineer on the old servers, ignored policies and refused MFA that were there first.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
+
+  <link rel="stylesheet" href="../assets/styles.css?v=4">
+  <style>
+    /* Blog post specific styles */
+    .blog-header {
+      background: var(--bg-primary);
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blog-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .blog-content h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .blog-content h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1.35rem;
+    }
+
+    .blog-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .blog-content ul, .blog-content ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .blog-content li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .blog-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .blog-content code {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--accent-primary);
+      word-break: break-all;
+    }
+
+    .blog-content pre {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-content pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-secondary);
+    }
+
+    .blog-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      transition: gap 0.2s ease;
+    }
+
+    .back-link:hover {
+      gap: 0.75rem;
+    }
+
+
+
+
+    .blog-content a { color: var(--accent-primary); }
+    .fig { margin: 2.25rem 0; background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 12px; padding: 1.5rem; box-shadow: var(--edge); }
+    .fig figcaption { color: var(--text-muted); font-size: .85rem; margin-top: 1.25rem; line-height: 1.5; }
+    .debt { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .debt-t { color: var(--text-primary); font-weight: 600; font-size: .95rem; margin-bottom: .9rem; }
+    .debt-r { display: grid; grid-template-columns: 2.6rem 1fr 2.6rem; align-items: center; gap: .6rem; margin-bottom: .6rem; font: .85rem var(--font-mono); color: var(--text-muted); }
+    .debt-r i { height: 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.05); display: block; overflow: hidden; }
+    .debt-r b { height: 100%; display: block; border-radius: 3px; background: var(--ink-dim); }
+    .debt-r em { font-style: normal; text-align: right; color: var(--text-secondary); }
+    .debt-r.cur b { background: var(--accent-primary); }
+    .debt-r.cur em { color: var(--text-primary); font-weight: 600; }
+    @media (max-width: 640px) { .debt { grid-template-columns: 1fr; gap: 1.5rem; } }
+    @media (max-width: 768px) {
+      .blog-content {
+        padding: 2rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../honeypot/" class="hp">Honeypot</a><a href="../experience.html">Experience</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="blog-header">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          ← Back to Blog
+        </a>
+        <h1 style="margin-bottom: 1rem;">The IT Debt Came Due, and AI Didn't Run Up the Bill</h1>
+        <div class="blog-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 23, 2026
+          </span>
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            6 min read
+          </span>
+        </div>
+        <p class="lead" style="margin: 0;">Every week there's another zero-day, and everyone wants to blame AI for it. I patch and clean up this stuff for a living, and a lot of what I see was broken long before AI showed up.</p>
+      </div>
+    </div>
+    <article class="blog-content">
+
+      <p>If you work in security right now, you're probably tired. The last few months have felt like a new CVE or zero-day every single day. You finish patching one thing and the next advisory is already sitting in your inbox. I get why analysts and engineers are burned out, because I'm one of them.</p>
+      <p>I'm an MSP engineer. I triage, patch and remediate devices, and I do whatever part of incident response falls inside the scope I'm allowed to touch. So I have sympathy for everyone stuck in this. I also have another feeling that I'm less proud of, and I can't seem to shake it.</p>
+      <p>I told you so.</p>
+      <p>I don't mean that toward the person at the front desk or the one-man IT department that's been begging for budget since 2015. I mean it toward the businesses that have neglected their IT for decades, heard the warnings, and are now shocked at the bill.</p>
+
+      <h2>The server in the closet</h2>
+      <p>I have seen small businesses and enterprises alike put band-aid after band-aid on a domain controller running Server 2012 R2. The domain controller! The box that decides who gets to log in to everything else.</p>
+      <p>Nobody got ambushed by this one. Microsoft ended support for 2012 R2 on October 10, 2023, then sold three more years of security updates to anybody who needed extra time. <a href="https://support.microsoft.com/kb/5126836">The last of those updates shipped on October 13, 2026</a>. If you're still running it today, there isn't another patch coming, no matter how much you're willing to pay for that program.</p>
+      <p>I know how it happens, too. The server still works. The one app the whole office depends on was installed by somebody who left years ago, and nobody wants to be the person who breaks it. So the replacement gets pushed to next year's budget, and then next year does the same thing. "It still works" is the most expensive sentence in IT.</p>
+
+      <h2>The people part</h2>
+      <p>Old servers are only half of it. The other half is people.</p>
+      <p>There are users who flat out refuse to follow the acceptable use policy they signed. There are people who treat MFA like a personal insult and a password manager like homework. To them these tools are a hindrance. From where I sit, they could quite literally be the only thing standing between an attacker and all of their information.</p>
+      <p>That isn't me being dramatic. Microsoft studied real accounts in its own cloud and found that <a href="https://www.microsoft.com/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/">MFA cut the risk of compromise by 99.22%</a>. For accounts whose password had already leaked, it was still 98.56%. Think about that second number. The attacker has your password, and a prompt on your phone still stops almost all of it.</p>
+      <p>MFA isn't magic. Session theft and prompt bombing are real, and I'd rather see you on passkeys. But arguing about which MFA is best is a much better problem than the one a lot of places still have, which is getting people to turn it on at all.</p>
+      <p>To be fair, some of this is on us. If IT rolls out a password manager with one email and no training, people are going to hate it. But when the boss asks to be exempt from MFA because it's annoying, everyone else in the building learns exactly how seriously to take it.</p>
+
+      <h2>"AI ended the internet"</h2>
+      <p>Everyone is so quick to say that AI has brought about the end of the internet and of cyber safety. I understand the fear, and I'm not going to pretend AI changed nothing. It has made attackers faster. It writes a cleaner phishing email than most of us do, and the time between a bug going public and somebody using it keeps shrinking.</p>
+      <p>But look at what the attackers are walking through. In this year's Verizon breach report, <a href="https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls">exploited vulnerabilities were the number one way in, at 31% of breaches</a>. Of the flaws on CISA's list of ones <em>known to be under attack</em>, only 26% got fully fixed. The year before it was 38%. The median time to finish patching went from 32 days to 43.</p>
+
+      <figure class="fig">
+        <div class="debt" role="img" aria-label="Share of known exploited vulnerabilities fully fixed: 38 percent in the 2025 report, 26 percent in the 2026 report. Median days to fully fix: 32 in the 2025 report, 43 in the 2026 report.">
+          <div class="debt-g">
+            <div class="debt-t">Known exploited flaws fully fixed</div>
+            <div class="debt-r"><span>2025</span><i><b style="width:38%"></b></i><em>38%</em></div>
+            <div class="debt-r cur"><span>2026</span><i><b style="width:26%"></b></i><em>26%</em></div>
+          </div>
+          <div class="debt-g">
+            <div class="debt-t">Median days to fully fix them</div>
+            <div class="debt-r"><span>2025</span><i><b style="width:53.3%"></b></i><em>32</em></div>
+            <div class="debt-r cur"><span>2026</span><i><b style="width:71.7%"></b></i><em>43</em></div>
+          </div>
+        </div>
+        <figcaption>Figures by report year, from the Verizon Data Breach Investigations Report. The day bars are drawn on a 60-day scale. Source: <a href="https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls">SC Media's coverage</a>.</figcaption>
+      </figure>
+
+      <p>Some of that is volume, and I won't dump it on the people doing the patching. <a href="https://tenable.com/blog/key-findings-from-the-verizon-dbir-2026">The pile of known exploited flaws to fix grew by nearly 50%</a> in a year. A team that was already behind got handed half again as much work. That's what neglect does, though. If you start the race ten years behind, any increase in speed buries you.</p>
+      <p>And we've had the warning shot. In 2017 Microsoft patched the hole behind EternalBlue on March 14. <a href="https://www.csoonline.com/article/563017/wannacry-explained-a-perfect-ransomware-storm.html">WannaCry started spreading on May 12</a>. That's two months with the fix sitting right there, and it still tore through networks all over the world. There was no ChatGPT in 2017. There were just a whole lot of machines nobody had updated.</p>
+      <p>A real zero-day is different. If there's no patch, you can do everything right and still have a bad week, and I would never say "I told you so" to somebody in that spot. But the business that kept its house in order has backups, MFA, a supported server and somebody watching. They get a bad week. The other guys get a bad year.</p>
+
+      <h2>Now the whole bill is due at once</h2>
+      <p>This is the part that gets me. The fixes everybody wants now don't bolt onto what they have.</p>
+      <p>Take a business with that 2012 R2 domain controller that finally wants to modernize. Signing in with a face, fingerprint or PIN instead of a password sounds like a settings change. But the simplest way to set up Windows Hello for Business alongside an on-site domain <a href="https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/">needs domain controllers on Server 2016 or newer</a>. So before we can do the security project, we have to do the server project. Then we find out the old app won't run on the new server. Then we find the PCs that can't run a supported version of Windows.</p>
+      <p>What should have been a handful of boring upgrades spread over ten years turns into an entire infrastructure refresh, done in a hurry, sometimes right after an incident. That's the worst possible time to buy anything.</p>
+      <p>Had those same people taken this seriously long before AI came around, I don't think we'd be looking at a problem this big. We'd still have busy weeks. We wouldn't be rebuilding whole environments just so they can support a login prompt.</p>
+
+      <h2>If this is you, start here</h2>
+      <p>I'd rather be useful than right. If you run a business and you're a little uncomfortable by now, this is the order I'd go in:</p>
+      <ol>
+        <li>Turn on MFA for everyone, starting with admins and email. That includes the owner.</li>
+        <li>Write down everything you have and when its support ends. You can't replace what you don't know about.</li>
+        <li>Get anything unsupported off the internet today, and put a date and a dollar amount on replacing it. Domain controllers go first.</li>
+        <li>Restore something from your backups. If nobody has ever tested one, you don't know that you have one.</li>
+        <li>Roll out a password manager, and sit down with people and show them how it works.</li>
+        <li>Put hardware and software replacement in the budget every year, the same way you do rent.</li>
+      </ol>
+      <p>None of that is new. Any decent IT person could have handed you most of that list ten years ago, and plenty of them did.</p>
+
+      <h2>To the ones doing the patching</h2>
+      <p>If you've been writing the same recommendation in the same quarterly review for five years, keep writing it. Get the "no" in writing while you're at it. You weren't paranoid and you weren't trying to upsell anybody. You were early.</p>
+      <p>I don't actually enjoy saying "I told you so." It usually means somebody is already having a terrible day, and saying it doesn't fix a single machine. I'd take being ignored and wrong over being ignored and right.</p>
+      <p>AI didn't leave that server in the closet. We've got time to go deal with it, but a lot less than we used to.</p>
+
+      <div class="blog-tags">
+        <span class="blog-tag">msp</span>
+        <span class="blog-tag">patching</span>
+        <span class="blog-tag">legacy-it</span>
+        <span class="blog-tag">mfa</span>
+        <span class="blog-tag">password-managers</span>
+        <span class="blog-tag">ai</span>
+        <span class="blog-tag">opinion</span>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="container">
+      <span>© <span id="year">2026</span> Dillan Valor · valorops.dev</span>
+      <span class="f-links"><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+      <img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" width="67" height="22">
+    </div>
+  </footer>
+  <script src="../assets/site.js?v=3" defer></script>
+</body>
+</html>
