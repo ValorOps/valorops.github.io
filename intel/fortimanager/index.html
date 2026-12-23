@@ -25,7 +25,7 @@
 <p class="crumbs"><a href="../">Intel</a> / FortiManager</p>
 <div class="brief-hero">
 <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
-<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild</span>
+<span class="chip mon"><span class="dot" aria-hidden="true"></span>Still exploitable: no longer tracked daily</span>
 <h1>FortiManager: no login, <em>and the keys to every firewall</em> it manages.</h1>
 <p class="lede">An authentication bypass in the web administration interface of FortiManager and FortiAnalyzer lets anyone who can reach it run code or commands. Fortinet has seen it exploited on FortiManager, the console that configures whole fleets of FortiGate firewalls.</p>
 <div class="facts">
@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 10 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="FortiManager pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=fortimanager">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>15 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>23 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -62,7 +62,7 @@
 <section>
 <h2>Who is exploiting it</h2>
 <p>Unknown. Fortinet has not named an actor, said when the attacks began, how many units were hit, or what the attackers did after getting in. It has seen exploitation on FortiManager, not on FortiAnalyzer.</p>
-<p>What it did publish is four source IPs and one file, <code>/tmp/a_auth_keys.bak</code>. The file name suggests a copy of an SSH authorized keys file, which would fit attackers keeping access after a patch. That is an analyst reading, not something Fortinet has confirmed.</p>
+<p>What it did publish is four source IPs and one file, <code>/tmp/a_auth_keys.bak</code>. Fortinet's advisory now says the leading "a" comes from a malicious admin account named <code>a</code>. The rest of the name suggests a copy of an SSH authorized keys file, which would fit attackers keeping access after a patch. That second part is an analyst reading, not something Fortinet has confirmed.</p>
 <p class="callout">FortiManager holds the configuration of every FortiGate it manages, secrets included, and can push changes to all of them. For an MSP, one manager often serves many customers.</p>
 </section>
 
@@ -71,7 +71,7 @@
 <ol>
 <li><strong>Upgrade</strong> every FortiManager and FortiAnalyzer on 8.0.1, 8.0.2 or 7.6.8 to 8.0.3 or 7.6.9, including Cloud instances.</li>
 <li><strong>If you can't upgrade today, cut off the admin interface.</strong> Add a local-in policy that allows TCP 443 only from administrator IPs, or set trusted hosts on <em>every</em> administrator account. Fortinet warns that one unrestricted admin leaves the unit open. Or turn off HTTP and HTTPS administration.</li>
-<li><strong>Check each unit</strong> with <code>diagnose system filesystem list tmp</code> for <code>a_auth_keys.bak</code>, and search firewall and admin logs for the <a href="iocs/">four IPs</a>. A clean listing does not prove a unit is clean, because files can be deleted.</li>
+<li><strong>Check each unit</strong> with <code>diagnose system filesystem list tmp</code> for <code>a_auth_keys.bak</code>, look for an admin account named <code>a</code>, and search firewall and admin logs for the <a href="iocs/">four IPs</a>. A real admin can leave a similar file with their own name in front, so check who it belongs to. A clean listing does not prove a unit is clean, because files can be deleted.</li>
 <li><strong>On any hit, rebuild.</strong> Fortinet recommends a fresh VM or re-initialized appliance, then rediscovering devices or restoring a backup from before the first indicator.</li>
 <li><strong>Rotate every managed device's secrets:</strong> admin accounts, VPN pre-shared keys, local users, LDAP, RADIUS and TACACS secrets, SNMP, certificate private keys, HA passwords and anything stored in automation stitches.</li>
 <li><strong>Review FortiGate event logs</strong> from the first indicator date for configuration changes pushed from the manager.</li>
@@ -85,6 +85,7 @@
 <li><b>9 Dec 2026</b>Fortinet publishes FG-IR-26-290: exploited in the wild on FortiManager, with four IPs and one file as indicators. Fixed in 8.0.3 and 7.6.9.</li>
 <li><b>10 Dec 2026</b>CISA adds CVE-2026-147577 to KEV with a 13 December deadline and a forensic triage requirement.</li>
 <li><b>15 Dec 2026</b>ValorOps tracker published. No vendor has added indicators beyond Fortinet's yet.</li>
+<li><b>23 Dec 2026</b>Moved to still exploitable. No new exploitation reporting in the 14 days since Fortinet's advisory. Unpatched units are still at risk. Added the malicious admin account name that Fortinet now lists.</li>
 </ul>
 </section>
 </article>
