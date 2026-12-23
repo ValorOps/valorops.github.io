@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>22 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>23 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -54,7 +54,9 @@
 <ul>
 <li><strong>Mass opportunistic exploitation.</strong> Huntress counted at least 3,722 affected servers across about 3,354 organizations by 15 December. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
 <li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
-<li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch told BleepingComputer that an attacker likely using ARTEX compromised 81 US government servers in under 13 hours. On 16 December the US Justice Department confirmed that attackers in this wave breached a legacy emergency notification system. Unit 42 has also seen the Inception extortion crew use ARTEX.</li>
+<li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch reports that an attacker using ARTEX put working web shells on 81 US government servers in under 13 hours, and got full SYSTEM control on 31 of them. On 16 December the US Justice Department confirmed that attackers in this wave breached a legacy emergency notification system. Unit 42 has also seen the Inception extortion crew use ARTEX.</li>
+<li><strong>Attackers who lock the door behind them.</strong> SecurityScorecard found one crew running a script called NEMGUARD. It keeps sending the exploit to its own host and blocks it for everyone else, so an owned server looks patched to a scanner. A failed exploit check does not prove a server is clean. Other attackers on the same sensor searched for Claude, OpenAI and Gemini credentials.</li>
+<li><strong>A miner and a password stealer.</strong> ThreatLocker traced one attack chain from the exploit to a PowerShell script that installs the XMRig miner and Millenium RAT 4.6, which steals browser passwords and crypto wallets.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
 <li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages. Seqrite tied Sorry to NemesIIS on one server to the second: the exploit request and the ransomware staging folder share a timestamp, and the encryptor only ever runs in memory. Bitdefender's indicator file adds a Mallox ransomware binary dropped as <code>svchost.&lt;random&gt;.exe</code> in System32, next to a Cobalt Strike beacon. watchTowr reports that CISA now marks NemesIIS as known to be used in ransomware campaigns. VMRay found that the Weaxor ransomware dropped through NemesIIS (a Mallox offshoot that renames files to <code>.rox</code>) dumps credentials from LSASS and the SAM database before it encrypts, and sends them to a separate server. Treat every credential on a hit server as stolen, even after a restore.</li>
 </ul>
@@ -111,6 +113,8 @@
 <li><b>21 Dec 2026</b>Tracker updated to 636 indicators. Added VMRay's Weaxor ransomware indicators: two more builds, the check-in URL and C2, the credential exfiltration server, the <code>--tel=2</code> child process, and the ransom contacts. VMRay also backs the existing Weaxor sample and the <code>.rox</code> extension rows.</li>
 <li><b>21 Dec 2026</b>Okta reports a likely state-aligned ARTEX operator going after US chipmakers, federal regulators and news media since early November. That operator got in with stolen credentials, not through NemesIIS.</li>
 <li><b>22 Dec 2026</b>Tracker updated to 690 indicators. Added Seqrite's Sorry ransomware case with a second encryptor build and its C2, eleven attacker servers that Hunt.io found with their folders left open, web shell, HTA payload and <code>ARTEX-FLEET</code> markers from Cynet, and more payload hosts from Huntress. These reports also back 21 existing rows.</li>
+<li><b>22 Dec 2026</b>ThreatLocker publishes an attack chain that starts with NemesIIS and ends with XMRig and Millenium RAT.</li>
+<li><b>23 Dec 2026</b>Tracker updated to 886 indicators. Added exploit sources, payload URLs and NEMGUARD markers from SecurityScorecard, the Millenium RAT chain from ThreatLocker, Cobalt Strike and EtherSnake indicators from eSentire, and the tools Infrawatch tied to the US government intrusions. Darktrace's list is in too, mostly at low confidence because Darktrace says it is context and not proof of exploitation. These reports also back 107 existing rows.</li>
 </ul>
 </section>
 </article>
@@ -167,6 +171,11 @@
 <li><a href="https://hunt.io/blog/nemesiis-cve-2026-142748-exploitation-open-directories" rel="noopener">Hunt.io: exposed attacker servers</a></li>
 <li><a href="https://www.cynet.com/blog/beyond-recon-what-cynet-telemetry-reveals-about-nemesiis-cve-2026-142748-ransomware-staging-artex-fleet-and-active-post-exploitation/" rel="noopener">Cynet telemetry</a></li>
 <li><a href="https://www.bleepingcomputer.com/news/security/ai-powered-artex-attacks-target-us-chipmakers-federal-agencies/" rel="noopener">BleepingComputer on Okta's ARTEX report</a></li>
+<li><a href="https://securityscorecard.com/resources/research/nemesiis-cve-2026-142748-what-attackers-did-after-the-exploit-worked/" rel="noopener">SecurityScorecard: after the exploit worked</a></li>
+<li><a href="https://www.threatlocker.com/resources/blog/nemesiis-attack-chain-ends-with-delivery-of-newest-millenium-rat.html" rel="noopener">ThreatLocker: Millenium RAT chain</a></li>
+<li><a href="https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity" rel="noopener">eSentire</a></li>
+<li><a href="https://infrawatch.com/blog/artex-us-government-servers-nemesiis" rel="noopener">Infrawatch: US government servers</a></li>
+<li><a href="https://www.darktrace.com/blog/nemesiis-cve-2026-142748-exploitation-investigation-and-defensive-priorities" rel="noopener">Darktrace</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
 </div>

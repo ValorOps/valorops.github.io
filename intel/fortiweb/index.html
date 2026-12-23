@@ -32,7 +32,7 @@
 <div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-142383</div></div><div class="fact"><div class="k">CVSS</div><div class="v red">9.8</div></div><div class="fact"><div class="k">Patch</div><div class="v">8.0.6, 7.6.10, 7.4.14, 7.2.13</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="FortiWeb pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=fortiweb">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>18 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>23 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -60,14 +60,14 @@
 <h2>Who is exploiting it</h2>
 <p>Unattributed. Lava put a FortiWeb honeypot online on 15 December and logged its first exploit request within two hours. Eight sources hit it within 24 hours. Five created backdoor administrator accounts with names like <code>wafadmin</code>, <code>sys_admin</code> and <code>test_admin</code>.</p>
 <p>On 16 December one intruder, <code>194.127.166.240</code>, logged in over SSH with a planted account and stayed more than two and a half hours. It printed and downloaded the full configuration, which holds admin hashes, directory and backup passwords and the TLS private keys of protected sites. It then repointed the WAF at one internal server after another to reach their login pages from outside, signed in to an internal application with recovered passwords, and made more than 120 password guesses at an app server's deployment console. No malware: every step used FortiWeb's own features.</p>
-<p>CISA added the CVE to KEV on 16 December with a 19 December deadline. <a href="iocs/">All ten IPs and six account names are in the tracker.</a></p>
+<p>CISA added the CVE to KEV on 16 December with a 19 December deadline. Fortinet confirmed active exploitation in its own advisory on 18 December and listed five source IPs, none of them among the ten Lava reported. <a href="iocs/">All fifteen IPs and six account names are in the tracker.</a></p>
 </section>
 
 <section>
 <h2>What to do first</h2>
 <ol>
 <li><strong>Upgrade now.</strong> 8.0.6, 7.6.10, 7.4.14 or 7.2.13.</li>
-<li><strong>Take the management interface off the internet</strong> and set trusted hosts on every administrator account.</li>
+<li><strong>Take the management interface off the internet</strong> and set trusted hosts on every administrator account. If you can't upgrade yet, Fortinet says to disable HTTP and HTTPS on internet-facing interfaces.</li>
 <li><strong>List every administrator</strong> (<code>show system admin</code>) and remove any you can't explain. Upgrading leaves planted accounts in place.</li>
 <li><strong>If you find one, assume the configuration is gone.</strong> Rotate the admin, LDAP, RADIUS, SNMP and backup credentials stored on the device, and reissue every certificate whose private key it holds.</li>
 <li><strong>Check the servers behind it.</strong> Look for sign-ins to internal apps from the WAF's address and for upload tests or password guessing on admin consoles.</li>
@@ -85,6 +85,8 @@
 <li><b>15 Dec 2026</b>Lava's honeypot sees its first exploit request within two hours of going online. Backdoor admin accounts follow.</li>
 <li><b>16 Dec 2026</b>One intruder uses a planted account to steal the configuration and sign in to an internal app. CISA adds the CVE to KEV, due 19 December. Lava publishes its report.</li>
 <li><b>18 Dec 2026</b>ValorOps tracker published with 25 indicators.</li>
+<li><b>18 Dec 2026</b>Fortinet updates FG-IR-26-280 to say the flaw is under active exploitation and lists five source IPs.</li>
+<li><b>23 Dec 2026</b>Tracker updated to 30 indicators with Fortinet's five IPs.</li>
 </ul>
 </section>
 
