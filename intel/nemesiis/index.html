@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>23 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>24 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -52,7 +52,7 @@
 <h2>Who is exploiting it</h2>
 <p>Everyone with a scanner. Proof-of-concept code was public the day after the patch, and exploitation is trivial to automate. Vendors are tracking several separate clusters:</p>
 <ul>
-<li><strong>Mass opportunistic exploitation.</strong> Huntress counted at least 3,722 affected servers across about 3,354 organizations by 15 December. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
+<li><strong>Mass opportunistic exploitation.</strong> Huntress counted at least 3,722 affected servers across about 3,354 organizations by 15 December. Shadowserver's honeypots logged 406,697 exploit attempts from 9 to 20 December. Just 59 IPs sent more than half of them, and attempts were rising again at the end. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
 <li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
 <li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch reports that an attacker using ARTEX put working web shells on 81 US government servers in under 13 hours, and got full SYSTEM control on 31 of them. On 16 December the US Justice Department confirmed that attackers in this wave breached a legacy emergency notification system. Unit 42 has also seen the Inception extortion crew use ARTEX.</li>
 <li><strong>Attackers who lock the door behind them.</strong> SecurityScorecard found one crew running a script called NEMGUARD. It keeps sending the exploit to its own host and blocks it for everyone else, so an owned server looks patched to a scanner. A failed exploit check does not prove a server is clean. Other attackers on the same sensor searched for Claude, OpenAI and Gemini credentials.</li>
@@ -68,6 +68,7 @@
 <li>Windows servers running IIS with classic ASP.NET (.NET Framework) enabled. ASP.NET Core is a separate product.</li>
 <li>The fix ships as a .NET Framework update, separate from the monthly Windows cumulative update. A server can show as current on Windows patches and still be exposed.</li>
 <li>Patched code only takes effect once the app pools or the server restart.</li>
+<li>Windows Server 2012 and 2012 R2 are vulnerable too, according to Searchlight Cyber, and Microsoft lists no fix for them. Take them off the internet and replace them.</li>
 </ul>
 </section>
 
@@ -115,6 +116,8 @@
 <li><b>22 Dec 2026</b>Tracker updated to 690 indicators. Added Seqrite's Sorry ransomware case with a second encryptor build and its C2, eleven attacker servers that Hunt.io found with their folders left open, web shell, HTA payload and <code>ARTEX-FLEET</code> markers from Cynet, and more payload hosts from Huntress. These reports also back 21 existing rows.</li>
 <li><b>22 Dec 2026</b>ThreatLocker publishes an attack chain that starts with NemesIIS and ends with XMRig and Millenium RAT.</li>
 <li><b>23 Dec 2026</b>Tracker updated to 886 indicators. Added exploit sources, payload URLs and NEMGUARD markers from SecurityScorecard, the Millenium RAT chain from ThreatLocker, Cobalt Strike and EtherSnake indicators from eSentire, and the tools Infrawatch tied to the US government intrusions. Darktrace's list is in too, mostly at low confidence because Darktrace says it is context and not proof of exploitation. These reports also back 107 existing rows.</li>
+<li><b>23 Dec 2026</b>Shadowserver publishes 12 days of honeypot data: 406,697 exploit attempts from 48,467 source IPs. Volume fell to 12,597 on 18 December and was back up to 20,684 on 20 December.</li>
+<li><b>24 Dec 2026</b>Tracker updated to 907 indicators. Added web shell and staging files from Kaseya, the Python RAT and its loader from two Resilix incident response cases, and one exploit source caught by the Valorops honeypot on 23 December. Kaseya and Resilix also back existing rows.</li>
 </ul>
 </section>
 </article>
@@ -176,6 +179,9 @@
 <li><a href="https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity" rel="noopener">eSentire</a></li>
 <li><a href="https://infrawatch.com/blog/artex-us-government-servers-nemesiis" rel="noopener">Infrawatch: US government servers</a></li>
 <li><a href="https://www.darktrace.com/blog/nemesiis-cve-2026-142748-exploitation-investigation-and-defensive-priorities" rel="noopener">Darktrace</a></li>
+<li><a href="https://www.shadowserver.org/news/nemesiis-cve-2026-142748-nearly-2-weeks-on-a-look-back-at-the-data/" rel="noopener">Shadowserver: 12 days of exploit attempts</a></li>
+<li><a href="https://www.kaseya.com/blog/nemes-iis-cve-2026-142748-active-exploitation-of-iis-servers-running-asp-net/" rel="noopener">Kaseya</a></li>
+<li><a href="https://www.resilix.hr/en/research/nemesiis-cve-2026-142748" rel="noopener">Resilix: two incident response cases</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
 </div>
