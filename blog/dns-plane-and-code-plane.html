@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Why I Built DNS Plane, and How It Led to Code Plane - Dillan Valor</title>
+  <meta name="description" content="Why I built DNS Plane to turn DNS records into a map, how the same idea became Code Plane for reading code, and what sets it apart from similar tools.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+  <link rel="shortcut icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../favicon-256x256.png">
+
+  <link rel="stylesheet" href="../assets/styles.css?v=4">
+  <style>
+    /* Blog post specific styles */
+    .blog-header {
+      background: var(--bg-primary);
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blog-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .blog-content h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .blog-content h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1.35rem;
+    }
+
+    .blog-content p {
+      margin-bottom: 1.25rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .blog-content ul, .blog-content ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .blog-content li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .blog-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .blog-content code {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--accent-primary);
+    }
+
+    .blog-content pre {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-content pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-secondary);
+    }
+
+    .blog-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .blog-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      transition: gap 0.2s ease;
+    }
+
+    .back-link:hover {
+      gap: 0.75rem;
+    }
+
+    .blog-content figure {
+      margin: 2rem 0;
+      text-align: center;
+    }
+
+    .blog-content figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .blog-content figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+
+      .blog-content {
+        padding: 2rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../projects.html">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../intel/" class="alert">Intel</a><a href="../honeypot/" class="hp">Honeypot</a><a href="../experience.html">Experience</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="blog-header">
+      <div class="container">
+        <a href="index.html" class="back-link">
+          ← Back to Blog
+        </a>
+        <h1 style="margin-bottom: 1rem;">Why I Built DNS Plane, and How It Led to Code Plane</h1>
+        <div class="blog-meta">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 24, 2026
+          </span>
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            6 min read
+          </span>
+        </div>
+        <p class="lead" style="margin: 0;">DNS tools kept handing me lists, and I kept drawing the map in my head. So I built something that draws it for me. Then I pointed the same idea at source code.</p>
+      </div>
+    </div>
+
+    <article class="blog-content">
+      <p>If you look after domains for a living, you know the drill. You pull up a zone and get a list. An MX record names a mail server. The SPF record includes three other domains, and each of those includes more. Some CNAME points at a vendor nobody remembers signing up for. Every line makes sense by itself, and you're still sitting there working out in your head how they connect.</p>
+
+      <p>I do IT administration, so I read a lot of those lists. Email is where it gets really hard to follow. Picture one filter out front, some mailboxes in Google Workspace and the rest in Microsoft 365. Now somebody asks why a message never showed up. You have the records, and you have the headers. What you don't have is a picture of how the mail is supposed to move.</p>
+
+      <p>I wanted a new way to look at it. So I built <a href="https://dnsplane.io">DNS Plane</a>, and it turned out the idea underneath it worked for more than DNS.</p>
+
+      <h2>Every record is a card</h2>
+
+      <p>The first version of the idea was simple. Make each record a card, lay the cards out on a canvas, and draw a line from each one to whatever it points at.</p>
+
+      <p>It works because DNS already has rules for this. An MX record points to a mail server's name. A CNAME points to another name. An SPF <code>include</code> points to somebody else's SPF record. Nobody has to guess where the lines go, since the records say so. All the tool has to do is follow them and draw what it finds.</p>
+
+      <figure>
+        <img src="../assets/dns-plane-mail-flow.webp" width="1200" height="734" loading="lazy" alt="DNS Plane showing an email's path from example.com through SPF, DKIM and DMARC cards, across the internet to the recipient's mail server. The line is amber and the verdict reads: Passed, policy not enforced.">
+        <figcaption>An email traced from its headers in DNS Plane. It passed, but the line is amber because the sender's DMARC policy is p=none. The domains are made up.</figcaption>
+      </figure>
+
+      <p>You type in a domain and get the map. SPF includes are followed all the way down and counted against the limit of 10 lookups. Paste in an email's headers and you get one line showing how the message was judged: green if it passed and the domain enforces its policy, amber if it passed under a weak one, red if it failed. It also checks certificate logs for old subdomains and flags the ones left pointing at nothing.</p>
+
+      <p>It can't see everything. If a mail filter splits messages between Google and Microsoft behind the scenes, public DNS won't tell you that, so you can add your own cards for the parts you know about. They look different from the real records on purpose. I never want somebody mistaking a note for a fact.</p>
+
+      <p>I'm also not the first person to draw DNS. <a href="https://dnsviz.net">DNSViz</a> has been mapping DNSSEC for years, and MXToolbox is still where a lot of us go for a quick lookup. I wanted the whole domain and its mail on one canvas, readable by the person on the help desk as well as the engineer they escalate to.</p>
+
+      <h2>Then I looked at code the same way</h2>
+
+      <p>Once DNS Plane was up and running, I had another question. The map works because records follow rules. Code follows rules too. Could I paste in some source code, have it split into its pieces, and see the path it takes?</p>
+
+      <p>Think about what you do when you read a script you didn't write. You find where it starts. You jump to a function, then to whatever that function calls, then back up because you forgot which <code>if</code> you were inside. It's the same thing I was doing with SPF includes, holding a map in my head because the screen only gave me a list.</p>
+
+      <p>So that became <a href="https://code-plane.com">Code Plane</a>. The name is a hat tip to the first one. A function call points to a function the way a CNAME points to a name. An <code>if</code> splits the path in two. Solid lines always run, dashed lines might, and you can step through the whole thing one card at a time, with the matching line of code lit up beside it. When you hit a decision, you pick which way to go.</p>
+
+      <h2>There are already a lot of these</h2>
+
+      <p>Tools that turn code into diagrams have been around for a long time, and some of them are very good. I went through a bunch before going further, and I'd rather point you at them than pretend they don't exist. I'm going by what each one says about itself here.</p>
+
+      <ul>
+        <li><a href="https://codetoflow.com">Code to Flow</a> uses AI to turn pasted code into a flowchart.</li>
+        <li><a href="https://marketplace.visualstudio.com/items?itemName=CodeViz.codeviz">CodeViz</a> maps an entire codebase, from the architecture down to the function calls, with help from language models.</li>
+        <li><a href="https://pythontutor.com">Python Tutor</a> runs your code and shows every variable as it changes. If you're learning to program, go use it.</li>
+        <li><a href="https://isthiscodesafe.com">Is This Code Safe?</a> checks pasted code for risky behavior right in your browser and links each finding to its line.</li>
+        <li><a href="https://marketplace.visualstudio.com/items?itemName=flowquilt.flowquilt">Flowquilt</a> is the closest to mine. It's a free VS Code extension with plain-word flowcharts, a step-by-step walk through and no AI service. It's built for reviewing changes in your own project.</li>
+      </ul>
+
+      <p>So no, drawing code isn't new, and neither is skipping the AI.</p>
+
+      <h2>What makes Code Plane different</h2>
+
+      <p>Most of those are for people working on code. I built mine around a different moment: somebody hands you a script, or you find one online, and you need to know what it does <em>before you run it</em>. Every admin has been there. That one question shaped most of what's in it.</p>
+
+      <h3>The risks are on the map</h3>
+
+      <p>One of the built-in examples says it sorts your photos. It does sort your photos. It also reads your SSH key, sends it to a website, runs code it downloaded and sets itself to start again with the computer. Code Plane marks each of those steps in red or amber, tells you why, and shows where it sits in the path. A checker can give you that list, and a flowchart can give you the path. I wanted both in one place.</p>
+
+      <figure>
+        <img src="../assets/code-plane-risk-flags.webp" width="1440" height="876" loading="lazy" alt="Code Plane showing a Python script as cards. Two are red: one that downloads something with security checks turned off, and one that runs it as code. A panel explains the exec call in plain English.">
+        <figcaption>The "photo sorter" example. It downloads some text with a security check turned off, then runs that text as code.</figcaption>
+      </figure>
+
+      <h3>It speaks admin and developer</h3>
+
+      <p>PowerShell and Bash get the same treatment as Python, Rust, C, C#, Go, Java and JavaScript. Those two matter to me because they're what most of us are actually handed at work. It also reads web pages, where it names the parts and puts the CSS into words, and JSON.</p>
+
+      <h3>It shows its work, and your code stays put</h3>
+
+      <p>There's no AI model behind the map. Parsers read the code and written rules explain it, so the same code gets the same map every time. It all happens in your browser. Code Plane doesn't upload your script, save it or run it, which I think is the least you should expect from something you're pasting a suspicious script into.</p>
+
+      <h3>It says when it can't tell</h3>
+
+      <p>In that photo sorter, one step runs whatever text it downloaded. No map can show what's in there ahead of time, so the card says exactly that. A flag means "look here." No flags means nothing matched the rules, and that's all it means. I won't put a green check on a script and call it safe.</p>
+
+      <h2>Where they are now</h2>
+
+      <p>Both are early. DNS Plane is further along. Code Plane's first commit was on December 23, so expect rough edges. It maps one file at a time, and some code will trip it up, like C that leans hard on macros. I built both the way I build most things now, with AI coding agents doing a lot of the typing while I decide what goes in and what doesn't.</p>
+
+      <p>You can use them free, with no account:</p>
+
+      <ul>
+        <li><a href="https://app.dnsplane.io/?ref=blog">Map a domain in DNS Plane</a>. Start with your own. If you're new to this, <a href="https://dnsplane.io/learn">the Learn DNS page</a> explains each card.</li>
+        <li><a href="https://app.code-plane.com">Map some code in Code Plane</a>. Try the photo sorter first, then a script you already know well.</li>
+        <li><a href="https://discord.gg/9KfYVspwxW">Tell me what broke</a> in the ValorOps Discord.</li>
+      </ul>
+
+      <p>That second one is the test I care about most. If the map gets a script you know by heart wrong, or misses something you'd want to be warned about, I want to hear about it.</p>
+
+      <div class="blog-tags">
+        <span class="blog-tag">dns-plane</span>
+        <span class="blog-tag">code-plane</span>
+        <span class="blog-tag">dns</span>
+        <span class="blog-tag">email-security</span>
+        <span class="blog-tag">code-visualization</span>
+        <span class="blog-tag">powershell</span>
+        <span class="blog-tag">sysadmin</span>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">
+    <div class="container">
+      <span>© <span id="year">2026</span> Dillan Valor · valorops.dev</span>
+      <span class="f-links"><a href="../blog/index.html">Blog</a><a href="../projects.html">Projects</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+      <img src="../assets/dolphins-mark.png" alt="Enlisted Submarine Warfare Insignia" width="67" height="22">
+    </div>
+  </footer>
+  <script src="../assets/site.js?v=3" defer></script>
+</body>
+</html>
