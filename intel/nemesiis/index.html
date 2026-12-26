@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>25 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>26 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -53,10 +53,12 @@
 <p>Everyone with a scanner. Proof-of-concept code was public the day after the patch, and exploitation is trivial to automate. Vendors are tracking several separate clusters:</p>
 <ul>
 <li><strong>Mass opportunistic exploitation.</strong> Huntress counted at least 3,722 affected servers across about 3,354 organizations by 15 December. Shadowserver's honeypots logged 406,697 exploit attempts from 9 to 20 December. Just 59 IPs sent more than half of them, and attempts were rising again at the end. Common follow-on activity is discovery commands, cryptominers and privilege escalation tools such as GodPotato.</li>
-<li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
+<li><strong>Machine key theft.</strong> CrowdStrike, Sophos and Blackpoint all report attackers reading the ASP.NET machine key. Check Point saw an attempt on about one in four of the servers it tracked. With it they can forge login cookies or a signed ViewState and get back in after the patch.</li>
 <li><strong>ARTEX and other agentic frameworks.</strong> Microsoft and Sophos have confirmed attackers using ARTEX, an open-source AI penetration testing framework, to exploit NemesIIS. It moves from a confirmed hit to post-exploitation at machine speed, with no human in the loop. Infrawatch reports that an attacker using ARTEX put working web shells on 81 US government servers in under 13 hours, and got full SYSTEM control on 31 of them. On 16 December the US Justice Department confirmed that attackers in this wave breached a legacy emergency notification system. Unit 42 has also seen the Inception extortion crew use ARTEX.</li>
 <li><strong>Attackers who lock the door behind them.</strong> SecurityScorecard found one crew running a script called NEMGUARD. It keeps sending the exploit to its own host and blocks it for everyone else, so an owned server looks patched to a scanner. A failed exploit check does not prove a server is clean. Other attackers on the same sensor searched for Claude, OpenAI and Gemini credentials.</li>
 <li><strong>A miner and a password stealer.</strong> ThreatLocker traced one attack chain from the exploit to a PowerShell script that installs the XMRig miner and Millenium RAT 4.6, which steals browser passwords and crypto wallets.</li>
+<li><strong>City and county government.</strong> Omaha and Douglas County, Nebraska, confirmed on 22 December that an attack that began on 13 December was ransomware and that data was stolen. Their IT agency says the attackers got in through NemesIIS.</li>
+<li><strong>Attackers who fight over the same server.</strong> Blackfish Security caught <code>yk_aio.dll</code>, which lives only in memory and blocks other attackers' NemesIIS requests while it runs a cryptominer. A restart clears it, but not the hole it came through.</li>
 <li><strong>A backdoor that hides its server on a blockchain.</strong> Fortgale and Datadog describe iis2shell, which poses as <code>msedge.exe</code> and <code>fontdrvhost.exe</code>. It reads its command server address from a Polygon smart contract, so the attacker can move without touching the malware.</li>
 <li><strong>Ransomware in under a minute.</strong> ThreatDown logged a server hit on 10 December where Weaxor ransomware ran 57 seconds after the first attack packet.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
@@ -122,6 +124,8 @@
 <li><b>24 Dec 2026</b>Tracker updated to 907 indicators. Added web shell and staging files from Kaseya, the Python RAT and its loader from two Resilix incident response cases, and one exploit source caught by the Valorops honeypot on 23 December. Kaseya and Resilix also back existing rows.</li>
 <li><b>25 Dec 2026</b>Tracker updated to 1002 indicators. Added the iis2shell backdoor and its Polygon contract from Fortgale and Datadog, attacker servers from Cyberoo's incident cases in Italy, exploit sources and web shells from Ben Young's server logs, NukeRAT and Cobalt Strike indicators from ReversingLabs, and new honeypot markers from Field Effect. These reports and ThreatDown's also back 28 existing rows.</li>
 <li><b>25 Dec 2026</b>ReversingLabs links NukeRAT, a remote access tool, to two NemesIIS cases on different servers. It found no evidence that the same operator was behind both.</li>
+<li><b>25 Dec 2026</b>China's National Computer Virus Emergency Response Center warns of a worm that spreads through NemesIIS. It scans for servers on ports 80 and 443, copies itself into the Temp, Public, Music and Fonts folders, and sets scheduled tasks that run every 30 or 60 minutes.</li>
+<li><b>26 Dec 2026</b>Tracker updated to 1169 indicators. Added malware hashes and servers from Check Point's first 34 hours of attacks, breach and honeypot data from AhnLab, exploit sources from OffSeq's honeypots, two memory-only implants from Blackfish Security, web shells SOCRadar found at a US foreign-affairs department, and Prometei, stealer and miner indicators from the Cybermorgue honeypot. These reports also back 61 existing rows.</li>
 </ul>
 </section>
 </article>
@@ -163,6 +167,14 @@
 <li><a href="https://www.reversinglabs.com/blog/threat-researchers-notebook-what-24000-compiled-exploitation-dlls-reveal-about-nemesiis-attacks" rel="noopener">ReversingLabs on 24,000 exploit DLLs</a></li>
 <li><a href="https://www.reversinglabs.com/blog/threat-researchers-notebook-nukerat" rel="noopener">ReversingLabs on NukeRAT</a></li>
 <li><a href="https://www.threatdown.com/blog/from-nemesiis-exploit-to-weaxor-ransomware-in-57-seconds/" rel="noopener">ThreatDown: Weaxor in 57 seconds</a></li>
+<li><a href="https://research.checkpoint.com/2026/one-exploit-many-actors-inside-the-first-34-hours-of-cve-2026-142748-attacks-on-iis/" rel="noopener">Check Point: the first 34 hours</a></li>
+<li><a href="https://www.ahnlab.com/en/contents/content-center/36451" rel="noopener">AhnLab: honeypots and real breaches</a></li>
+<li><a href="https://offseq.com/en/research/nemesiis-first-week/" rel="noopener">OffSeq: week one on honeypots</a></li>
+<li><a href="https://blackfish-defended.com/research/nemesiis-fileless-stage2-turf-war/" rel="noopener">Blackfish Security: memory-only implants</a></li>
+<li><a href="https://socradar.io/free-tools/campaigns/2077" rel="noopener">SOCRadar: ARTEX against US government</a></li>
+<li><a href="https://gist.github.com/cybermorgue/0a0298f9a777a3364cbd0969b3b70351" rel="noopener">Cybermorgue honeypot indicators</a></li>
+<li><a href="https://www.newsfromthestates.com/article/omaha-and-douglas-county-confirm-data-stolen-and-ransom-demanded-criminal-cyberattack" rel="noopener">Nebraska Examiner on the Omaha attack</a></li>
+<li><a href="https://businessupturn.com/technology/chinas-virus-centre-catches-a-worm-spreading-through-the-nemesiis-net-flaw/" rel="noopener">Business Upturn on China's worm alert</a></li>
 <li><a href="https://benyoung.blog/blog/nemesiis-legacy-iis-server-compromise/" rel="noopener">Ben Young: one compromised server</a></li>
 <li><a href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519" rel="noopener">Microsoft on CVE-2026-105519</a></li>
 <li><a href="https://www.axonius.com/blog/nemesiis-cve-2026-142748-how-to-find-fix-vulnerable-assets" rel="noopener">Axonius</a></li>
