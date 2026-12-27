@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>26 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>27 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -58,6 +58,7 @@
 <li><strong>Attackers who lock the door behind them.</strong> SecurityScorecard found one crew running a script called NEMGUARD. It keeps sending the exploit to its own host and blocks it for everyone else, so an owned server looks patched to a scanner. A failed exploit check does not prove a server is clean. Other attackers on the same sensor searched for Claude, OpenAI and Gemini credentials.</li>
 <li><strong>A miner and a password stealer.</strong> ThreatLocker traced one attack chain from the exploit to a PowerShell script that installs the XMRig miner and Millenium RAT 4.6, which steals browser passwords and crypto wallets.</li>
 <li><strong>City and county government.</strong> Omaha and Douglas County, Nebraska, confirmed on 22 December that an attack that began on 13 December was ransomware and that data was stolen. Their IT agency says the attackers got in through NemesIIS.</li>
+<li><strong>From one web server to the domain.</strong> Hexastrike investigated a German company where 17 addresses ran code on a single unpatched server. One operator stayed, used a stolen backup service account to reach a domain controller, and ran a launcher for Babuk ransomware. The encryptor was never delivered, so nothing was encrypted.</li>
 <li><strong>Attackers who fight over the same server.</strong> Blackfish Security caught <code>yk_aio.dll</code>, which lives only in memory and blocks other attackers' NemesIIS requests while it runs a cryptominer. A restart clears it, but not the hole it came through.</li>
 <li><strong>A backdoor that hides its server on a blockchain.</strong> Fortgale and Datadog describe iis2shell, which poses as <code>msedge.exe</code> and <code>fontdrvhost.exe</code>. It reads its command server address from a Polygon smart contract, so the attacker can move without touching the malware.</li>
 <li><strong>Ransomware in under a minute.</strong> ThreatDown logged a server hit on 10 December where Weaxor ransomware ran 57 seconds after the first attack packet.</li>
@@ -126,6 +127,9 @@
 <li><b>25 Dec 2026</b>ReversingLabs links NukeRAT, a remote access tool, to two NemesIIS cases on different servers. It found no evidence that the same operator was behind both.</li>
 <li><b>25 Dec 2026</b>China's National Computer Virus Emergency Response Center warns of a worm that spreads through NemesIIS. It scans for servers on ports 80 and 443, copies itself into the Temp, Public, Music and Fonts folders, and sets scheduled tasks that run every 30 or 60 minutes.</li>
 <li><b>26 Dec 2026</b>Tracker updated to 1169 indicators. Added malware hashes and servers from Check Point's first 34 hours of attacks, breach and honeypot data from AhnLab, exploit sources from OffSeq's honeypots, two memory-only implants from Blackfish Security, web shells SOCRadar found at a US foreign-affairs department, and Prometei, stealer and miner indicators from the Cybermorgue honeypot. These reports also back 61 existing rows.</li>
+<li><b>26 Dec 2026</b>Orlando Health confirms that the attack that took its systems offline on 20 December used ARTEX. It has not said how the attackers got in, so there is no confirmed link to NemesIIS.</li>
+<li><b>27 Dec 2026</b>GreyNoise counts 21,342 IPs probing for or exploiting NemesIIS, and about 12.2 million exploit sessions since disclosure. It also logged 585 intrusions on the IIS servers it runs as bait.</li>
+<li><b>27 Dec 2026</b>Tracker updated to 1365 indicators. Added Hexastrike's incident at a German company, where the attacker reached a domain controller, AlphaCTI's sensor data on a self-spreading cryptojacker and a persistent PowerShell agent, and nine ARTEX addresses from Unit 42 that are not tied to NemesIIS. These reports also back 32 existing rows.</li>
 </ul>
 </section>
 </article>
@@ -204,6 +208,11 @@
 <li><a href="https://www.shadowserver.org/news/nemesiis-cve-2026-142748-nearly-2-weeks-on-a-look-back-at-the-data/" rel="noopener">Shadowserver: 12 days of exploit attempts</a></li>
 <li><a href="https://www.kaseya.com/blog/nemes-iis-cve-2026-142748-active-exploitation-of-iis-servers-running-asp-net/" rel="noopener">Kaseya</a></li>
 <li><a href="https://www.resilix.hr/en/research/nemesiis-cve-2026-142748" rel="noopener">Resilix: two incident response cases</a></li>
+<li><a href="https://hexastrike.com/resources/blog/threat-intelligence/nemesiis-in-the-wild-a-crowded-server-and-a-self-installed-patch/" rel="noopener">Hexastrike: a crowded server</a></li>
+<li><a href="https://www.alphacti.us/research-nemesiis.html" rel="noopener">AlphaCTI sensor research</a></li>
+<li><a href="https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt" rel="noopener">Unit 42 on ARTEX agent prompts</a></li>
+<li><a href="https://viz.greynoise.io/articles/9a21fe84-83f8-4a15-a4b1-30baa011bce6" rel="noopener">GreyNoise NemesIIS tracker</a></li>
+<li><a href="https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/" rel="noopener">BleepingComputer on Orlando Health</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
 </div>
