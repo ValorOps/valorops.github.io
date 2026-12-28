@@ -90,4 +90,13 @@
   <url>
     <loc>https://valorops.dev/intel/nodejs/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/veeam-vspc/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/veeam-vspc/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/veeam-vspc/iocs/</loc>
+  </url>
 </urlset>
