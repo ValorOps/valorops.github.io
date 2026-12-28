@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veeam Service Provider Console CVE-2026-58073 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-58073 and CVE-2026-58072: two exploited flaws that chain to no-login code execution on the Veeam console MSPs use to manage client backups. Who is affected, how to patch, and why patching is not the end.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / Veeam console</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>Veeam provider console: one server, <em>every client's backups.</em></h1>
+<p class="lede">Two flaws in Veeam Service Provider Console chain together so an attacker with no login can run code on the server MSPs use to manage client backups. The fix has been out since the summer and attacks were reported in November. Upgrading closes the hole, but it does not cancel agent certificates already stolen through it.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-58073<br>CVE-2026-58072</div></div><div class="fact"><div class="k">CVSS 4.0</div><div class="v red">9.5 and 9.0</div></div><div class="fact"><div class="k">Fixed in</div><div class="v" style="font-size:16px">9.3.0.35057</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="Veeam console pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>27 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>Veeam Service Provider Console (VSPC) is a Windows server that MSPs and larger companies use to run Veeam backups for many clients from one place. A small management agent on each client machine connects back to it and proves who it is with a certificate.</p>
+<ul>
+<li><strong>CVE-2026-58073 (9.5)</strong> lets an attacker with no login pretend to be one of those agents. The console checked whether an agent with that ID had ever logged in, not whether this connection belonged to it, and then handed over the agent's real certificate and private key.</li>
+<li><strong>CVE-2026-58072 (9.0)</strong> lets anyone holding an agent certificate write a file anywhere on the server.</li>
+</ul>
+<p>Together they give code execution. <a href="https://bishopfox.com/blog/a-guid-is-not-a-credential-unauthenticated-rce-in-veeam-service-provider-console" rel="noopener">Bishop Fox</a> proved the full chain in a lab on 9.2.0 and 9.2.1 by writing a page into the web root and opening it. Veeam's advisory is <a href="https://www.veeam.com/kb4893" rel="noopener">KB4893</a>.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>VSPC 9.2.1.33875 and every earlier version 9 build.</strong> There is no 9.2 hotfix. The fix is an upgrade to 9.3.0.35057 or later.</li>
+<li><strong>Not affected by these two CVEs:</strong> Veeam Backup &amp; Replication itself.</li>
+</ul>
+<p>Three things have to line up. The attacker needs a network path to the agent port (TCP 9999), at least one agent has to be connected, and the attacker has to know that agent's ID. The last one is a low bar: any local user on a managed machine can read it, so one compromised client PC can be the starting point.</p>
+<p>Port 9999 is normally internal. Providers running Veeam Cloud Connect also have a gateway on TCP 6180 that faces the internet by design. Bishop Fox's reading of the code is that it passes connections through to 9999, but they had no live gateway to test.</p>
+<p class="callout">One console sits above every client it manages. Code running there can reach their backup jobs, restore points and agents, which is what a ransomware crew wants gone before it encrypts anything.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>No one has been named. The clearest lead is a <a href="https://www.acn.gov.it/portale/en/w/impiego-di-agenti-di-ia-in-campagne-di-compromissione-automatizzate" rel="noopener">23 November bulletin from CSIRT Italia</a>, Italy's national response team. It describes mass compromise campaigns in Italy run by AI agents and lists both Veeam CVEs among the flaws actively exploited in them. The tools it names are <a href="../nemesiis/">ARTEX</a>, which also turned up in NemesIIS follow-on activity, plus CyberStrikeAI, DeepSeek Harness and PentAGI. It does not say which tool used the Veeam flaws, or what happened on those consoles.</p>
+<p><a href="https://www.cyber.gc.ca/en/alerts-advisories/veeam-security-advisory-av26-777" rel="noopener">Canada's Cyber Centre</a> reported exploitation on 2 December, and CISA added both flaws to KEV on 16 December with a 19 December deadline and a call for forensic triage.</p>
+<p>Nobody has published attacker IPs, hashes or files tied to the Veeam attacks. The <a href="iocs/">tracker</a> holds the log lines and process behavior to hunt for instead.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Find every console.</strong> Include internal, lab and forgotten ones, and any Cloud Connect gateways. The build number is in the console's About window. Bishop Fox has a <a href="https://github.com/BishopFox/CVE-2026-58073-check" rel="noopener">safe version check</a>.</li>
+<li><strong>Save the logs, then upgrade.</strong> Copy <code>%ProgramData%\Veeam\Veeam Availability Console\Log\</code> somewhere safe before you change anything, then go to 9.3.0.35057 or later.</li>
+<li><strong>Close the ports.</strong> Limit TCP 9999 to the subnets your agents live in and TCP 6180 to gateways and partners you know. Don't block 6180 everywhere, because that breaks Cloud Connect for clients.</li>
+<li><strong>Hunt back to 4 August.</strong> Look for a failed certificate check, a channel replacement and a certificate issue call for the same agent within seconds, and for files saved outside the console's own folders. The exact lines are in the <a href="iocs/">tracker</a>.</li>
+<li><strong>If you get a hit, assume the agent certificate is stolen.</strong> Reinstalling the agent does not cancel the old certificate. <a href="https://helpcenter.veeam.com/docs/vac/provider_admin/accept_reject_connections.html" rel="noopener">Reject the affected agent</a> in the console, open a Veeam Support case, and check that client's backup jobs and restore points for changes.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why patching isn't the end</h2>
+<p>The upgrade stops new thefts. It does not revoke certificates the console already gave out, and Veeam documents no way to rotate them. Bishop Fox saw a genuine agent certificate log in normally on a patched console. They read from the code that a stolen one would too, but did not test that exact sequence. Plan as if it works.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>29 Jul 2026</b>Veeam releases VSPC 9.3.0.35057 with the fixes.</li>
+<li><b>4 Aug 2026</b>Veeam discloses four flaws in KB4893, two of them critical.</li>
+<li><b>26 Aug 2026</b>Bishop Fox publishes its root-cause analysis, a day after a public exploit repository was indexed.</li>
+<li><b>23 Nov 2026</b>CSIRT Italia lists both CVEs as exploited in AI-agent campaigns. The EU vulnerability database flags exploitation the same day.</li>
+<li><b>2 Dec 2026</b>Canada's Cyber Centre reports exploitation in the wild.</li>
+<li><b>16 Dec 2026</b>CISA adds both to KEV, due 19 December.</li>
+<li><b>27 Dec 2026</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://www.veeam.com/kb4788" rel="noopener">Veeam KB4788: builds and downloads</a></li>
+<li><a href="https://github.com/BishopFox/CVE-2026-58073-check" rel="noopener">Bishop Fox safe version check</a></li>
+<li><a href="https://helpcenter.veeam.com/docs/vac/provider_admin/accept_reject_connections.html" rel="noopener">Veeam: accept or reject agents</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://www.veeam.com/kb4893" rel="noopener">Veeam KB4893</a></li>
+<li><a href="https://bishopfox.com/blog/a-guid-is-not-a-credential-unauthenticated-rce-in-veeam-service-provider-console" rel="noopener">Bishop Fox</a></li>
+<li><a href="https://www.acn.gov.it/portale/en/w/impiego-di-agenti-di-ia-in-campagne-di-compromissione-automatizzate" rel="noopener">CSIRT Italia BL01/261123 (Italian)</a></li>
+<li><a href="https://www.cyber.gc.ca/en/alerts-advisories/veeam-security-advisory-av26-777" rel="noopener">Canadian Centre for Cyber Security AV26-777</a></li>
+<li><a href="https://www.n-able.com/blog/reported-exploitation-of-unpatched-veeam-service-provider-console-servers-heres-what-to-know" rel="noopener">N-able</a></li>
+<li><a href="https://fieldeffect.com/blog/veeam-service-provider-console-vulnerabilities" rel="noopener">Field Effect</a></li>
+<li><a href="https://thehackernews.com/2026/12/hackers-exploit-10-veeam-and-openemr.html" rel="noopener">The Hacker News</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veeam Service Provider Console CVE-2026-58073 attack flow · Dillan Valor Intel</title>
+  <meta name="description" content="A step-through of the Veeam Service Provider Console chain: how a borrowed agent ID becomes code execution on the server that manages every client backup.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=5">
+  <link rel="stylesheet" href="../../flow.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../honeypot/" class="hp">Honeypot</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main>
+<div class="band fl-head"><div class="wrap">
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">Veeam console</a> / Attack flow</p>
+<h1>Veeam console: a borrowed ID, then every client</h1>
+<p class="lede">CVE-2026-58073 and CVE-2026-58072. No one has published details of a real intrusion, so the top row is the chain as Bishop Fox proved it in a lab, and the bottom row is what that access puts at risk and how to close it.</p>
+<nav class="tabs" aria-label="Veeam console pages"><a class="lk" href=".././">Brief</a><a class="lk p" href="./" aria-current="page">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div></div>
+
+<section class="band map"><div class="wrap">
+<div class="bar">
+<div class="phase" aria-hidden="true"><span><i></i>Route taken so far</span><span><i class="d"></i>Still ahead</span></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next step">Next</button>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="Veeam console attack route diagram"></svg></div>
+<div class="fl-legend" aria-live="polite">
+<span class="k" id="kk"></span><h3 id="kt"></h3><p id="kd"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Why patching isn't the end</h2>
+<p>The upgrade fixes the ID check and removes the file upload the attack used. It does not take back a certificate the console already handed out.</p><p>Reinstalling an agent issues a new certificate and leaves the old one valid. Rejecting the agent in the console is the one documented step that limits a stolen one.</p>
+</div>
+<div>
+<h2>Why one client PC is enough</h2>
+<p>The agent ID is not treated as a secret. Any local user on a managed machine can read it from the registry.</p><p>If that machine can also reach the console's agent port, a break-in at one client can become a problem for all of them.</p>
+</div>
+<div>
+<h2>What to do now</h2>
+<ul class="do">
+<li>Find every console and its build.</li>
+<li>Save the logs before you upgrade.</li>
+<li>Upgrade to 9.3.0.35057 or later.</li>
+<li>Limit TCP 9999 to agent subnets.</li>
+<li>Hunt the logs back to 4 August.</li>
+</ul>
+</div>
+</div></section>
+
+<div class="band"><div class="wrap"><p class="src">Sources: Bishop Fox root-cause analysis (August 2026), Veeam KB4893 (4 August 2026), Field Effect (3 December 2026) and N-able (4 December 2026). Steps 1 to 5 were shown in a lab, except how the attacker learns the agent ID, which Bishop Fox describes but did not exercise. Steps 6 to 8 are what the access allows, not an observed intrusion.</p></div></div>
+
+</main>
+  <footer class="site">
+    <div class="wrap">
+      <span>Written for the techs who have to explain it. No exploit strings or payloads.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
+  <script src="../../../assets/site.js?v=3" defer></script>
+</body>
+</html>
