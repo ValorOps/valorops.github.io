@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>27 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>28 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -58,6 +58,9 @@
 <li><strong>Attackers who lock the door behind them.</strong> SecurityScorecard found one crew running a script called NEMGUARD. It keeps sending the exploit to its own host and blocks it for everyone else, so an owned server looks patched to a scanner. A failed exploit check does not prove a server is clean. Other attackers on the same sensor searched for Claude, OpenAI and Gemini credentials.</li>
 <li><strong>A miner and a password stealer.</strong> ThreatLocker traced one attack chain from the exploit to a PowerShell script that installs the XMRig miner and Millenium RAT 4.6, which steals browser passwords and crypto wallets.</li>
 <li><strong>City and county government.</strong> Omaha and Douglas County, Nebraska, confirmed on 22 December that an attack that began on 13 December was ransomware and that data was stolen. Their IT agency says the attackers got in through NemesIIS.</li>
+<li><strong>AI agents, from first scan to data theft in under five hours.</strong> JPCERT/CC rebuilt an attack from 10 December where an AI agent (Strix, running DeepSeek V4 Pro) got in, stole databases and cleaned up after itself between 15:14 and 19:56 UTC. The same report describes an attacker's server that held a list of 10,000 targets in Japan.</li>
+<li><strong>Data theft with no backdoor left behind.</strong> Forescout found one attacker's records covering 30,703 endpoints, mostly in Russia, with 5,435 positive exploit checks. Of the 2,220 endpoints where files or settings were collected, 2,153 had no confirmed backdoor. A server with no web shell can still have lost its data.</li>
+<li><strong>A backdoor inside IIS itself.</strong> Cyfar describes StageRunner, which installs an IIS module called <code>PersistMod.dll</code>. It answers to a secret request header and keeps working after the patch and a restart, so look for modules you did not add.</li>
 <li><strong>From one web server to the domain.</strong> Hexastrike investigated a German company where 17 addresses ran code on a single unpatched server. One operator stayed, used a stolen backup service account to reach a domain controller, and ran a launcher for Babuk ransomware. The encryptor was never delivered, so nothing was encrypted.</li>
 <li><strong>Attackers who fight over the same server.</strong> Blackfish Security caught <code>yk_aio.dll</code>, which lives only in memory and blocks other attackers' NemesIIS requests while it runs a cryptominer. A restart clears it, but not the hole it came through.</li>
 <li><strong>A backdoor that hides its server on a blockchain.</strong> Fortgale and Datadog describe iis2shell, which poses as <code>msedge.exe</code> and <code>fontdrvhost.exe</code>. It reads its command server address from a Polygon smart contract, so the attacker can move without touching the malware.</li>
@@ -130,6 +133,8 @@
 <li><b>26 Dec 2026</b>Orlando Health confirms that the attack that took its systems offline on 20 December used ARTEX. It has not said how the attackers got in, so there is no confirmed link to NemesIIS.</li>
 <li><b>27 Dec 2026</b>GreyNoise counts 21,342 IPs probing for or exploiting NemesIIS, and about 12.2 million exploit sessions since disclosure. It also logged 585 intrusions on the IIS servers it runs as bait.</li>
 <li><b>27 Dec 2026</b>Tracker updated to 1365 indicators. Added Hexastrike's incident at a German company, where the attacker reached a domain controller, AlphaCTI's sensor data on a self-spreading cryptojacker and a persistent PowerShell agent, and nine ARTEX addresses from Unit 42 that are not tied to NemesIIS. These reports also back 32 existing rows.</li>
+<li><b>28 Dec 2026</b>Tracker updated to 1586 indicators. Added four malware families that Cyfar took apart (Paladin Loader, protokol-client, Nebula.Implant and StageRunner), the payload hosts and URLs SentinelOne saw after exploitation, newer Autohunt worm builds and an IIS module backdoor from Forescout, and two attacker addresses from JPCERT/CC. These reports also back 77 existing rows.</li>
+<li><b>28 Dec 2026</b>New to the brief: JPCERT/CC's timeline of an AI-agent attack, and Forescout's look inside an attacker's scan of 30,703 endpoints. Both were published last week.</li>
 </ul>
 </section>
 </article>
@@ -213,6 +218,13 @@
 <li><a href="https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt" rel="noopener">Unit 42 on ARTEX agent prompts</a></li>
 <li><a href="https://viz.greynoise.io/articles/9a21fe84-83f8-4a15-a4b1-30baa011bce6" rel="noopener">GreyNoise NemesIIS tracker</a></li>
 <li><a href="https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/" rel="noopener">BleepingComputer on Orlando Health</a></li>
+<li><a href="https://cyfar.ca/engagements/nemesiis-part-1-of-4-paladin-loader-an-etherhiding-go-rat" rel="noopener">Cyfar part 1: Paladin Loader</a></li>
+<li><a href="https://cyfar.ca/engagements/nemesiis-part-2-of-4-protokol-client-a-p2p-bot-that-runs-xmrig" rel="noopener">Cyfar part 2: protokol-client</a></li>
+<li><a href="https://cyfar.ca/engagements/nemesiis-part-3-of-4-nebulaimplant-a-side-loaded-net-rat" rel="noopener">Cyfar part 3: Nebula.Implant</a></li>
+<li><a href="https://cyfar.ca/engagements/nemesiis-part-4-of-4-stagerunner-a-loader-for-an-iis-backdoor" rel="noopener">Cyfar part 4: StageRunner</a></li>
+<li><a href="https://www.sentinelone.com/blog/nemesiis-from-one-http-request-to-stolen-machine-keys/" rel="noopener">SentinelOne: from request to machine keys</a></li>
+<li><a href="https://www.forescout.com/blog/behind-nemesiis-analysis-of-attacker-arsenal-targeting-iis-and-portainer/" rel="noopener">Forescout: inside an attacker's toolkit</a></li>
+<li><a href="https://blogs.jpcert.or.jp/en/2026/12/ai_using_nemesiis.html" rel="noopener">JPCERT/CC on AI-agent attacks in Japan</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
 </div>
