@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>28 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>29 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -64,6 +64,7 @@
 <li><strong>From one web server to the domain.</strong> Hexastrike investigated a German company where 17 addresses ran code on a single unpatched server. One operator stayed, used a stolen backup service account to reach a domain controller, and ran a launcher for Babuk ransomware. The encryptor was never delivered, so nothing was encrypted.</li>
 <li><strong>Attackers who fight over the same server.</strong> Blackfish Security caught <code>yk_aio.dll</code>, which lives only in memory and blocks other attackers' NemesIIS requests while it runs a cryptominer. A restart clears it, but not the hole it came through.</li>
 <li><strong>A backdoor that hides its server on a blockchain.</strong> Fortgale and Datadog describe iis2shell, which poses as <code>msedge.exe</code> and <code>fontdrvhost.exe</code>. It reads its command server address from a Polygon smart contract, so the attacker can move without touching the malware.</li>
+<li><strong>A cryptominer can be the first sign of ransomware.</strong> Sophos worked two cases where the first download was a miner or came from a miner's server, and ransomware followed within a day. One took about 22 hours from the first exploit request to Weaxor. In the other, a scheduled task ran MSBuild to load the <code>.sorry</code> encryptor. Sophos saw that same chain on 27 servers at 25 organizations. Do not close a miner-only alert as low risk.</li>
 <li><strong>Ransomware in under a minute.</strong> ThreatDown logged a server hit on 10 December where Weaxor ransomware ran 57 seconds after the first attack packet.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
 <li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages. Seqrite tied Sorry to NemesIIS on one server to the second: the exploit request and the ransomware staging folder share a timestamp, and the encryptor only ever runs in memory. Bitdefender's indicator file adds a Mallox ransomware binary dropped as <code>svchost.&lt;random&gt;.exe</code> in System32, next to a Cobalt Strike beacon. watchTowr reports that CISA now marks NemesIIS as known to be used in ransomware campaigns. VMRay found that the Weaxor ransomware dropped through NemesIIS (a Mallox offshoot that renames files to <code>.rox</code>) dumps credentials from LSASS and the SAM database before it encrypts, and sends them to a separate server. Treat every credential on a hit server as stolen, even after a restore.</li>
@@ -135,6 +136,8 @@
 <li><b>27 Dec 2026</b>Tracker updated to 1365 indicators. Added Hexastrike's incident at a German company, where the attacker reached a domain controller, AlphaCTI's sensor data on a self-spreading cryptojacker and a persistent PowerShell agent, and nine ARTEX addresses from Unit 42 that are not tied to NemesIIS. These reports also back 32 existing rows.</li>
 <li><b>28 Dec 2026</b>Tracker updated to 1586 indicators. Added four malware families that Cyfar took apart (Paladin Loader, protokol-client, Nebula.Implant and StageRunner), the payload hosts and URLs SentinelOne saw after exploitation, newer Autohunt worm builds and an IIS module backdoor from Forescout, and two attacker addresses from JPCERT/CC. These reports also back 77 existing rows.</li>
 <li><b>28 Dec 2026</b>New to the brief: JPCERT/CC's timeline of an AI-agent attack, and Forescout's look inside an attacker's scan of 30,703 endpoints. Both were published last week.</li>
+<li><b>29 Dec 2026</b>Tracker updated to 1951 indicators. Added Sophos's public indicator file (payload URLs and hosts, file hashes, and addresses from its telemetry), privilege escalation and web shell tools SOCRadar tied to the US government intrusions, one exploit source from Field Effect, and one reverse shell address from CyberXTron. These reports also back 96 existing rows.</li>
+<li><b>29 Dec 2026</b>New to the brief: Sophos's two ransomware cases, first published on 13 December.</li>
 </ul>
 </section>
 </article>
@@ -224,6 +227,8 @@
 <li><a href="https://cyfar.ca/engagements/nemesiis-part-4-of-4-stagerunner-a-loader-for-an-iis-backdoor" rel="noopener">Cyfar part 4: StageRunner</a></li>
 <li><a href="https://www.sentinelone.com/blog/nemesiis-from-one-http-request-to-stolen-machine-keys/" rel="noopener">SentinelOne: from request to machine keys</a></li>
 <li><a href="https://www.forescout.com/blog/behind-nemesiis-analysis-of-attacker-arsenal-targeting-iis-and-portainer/" rel="noopener">Forescout: inside an attacker's toolkit</a></li>
+<li><a href="https://www.sophos.com/en-us/blog/nemesiis-leads-to-multiple-strains-of-ransomware" rel="noopener">Sophos: miners that led to ransomware</a></li>
+<li><a href="https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv" rel="noopener">Sophos indicator file</a></li>
 <li><a href="https://blogs.jpcert.or.jp/en/2026/12/ai_using_nemesiis.html" rel="noopener">JPCERT/CC on AI-agent attacks in Japan</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
