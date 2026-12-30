@@ -25,14 +25,14 @@
 <p class="crumbs"><a href="../">Intel</a> / Cisco ASA</p>
 <div class="brief-hero">
 <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
-<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<span class="chip mon"><span class="dot" aria-hidden="true"></span>Still exploitable: no longer tracked daily</span>
 <h1>Cisco ASA VPN flaw: root on the firewall, <em>fixed quietly in September.</em></h1>
 <p class="lede">A bug in the VPN web server of Cisco's ASA and FTD firewalls lets an attacker with no login run code as root. Cisco saw it exploited in November, but the fix had already shipped in a September hardening release without its own CVE. The public warning came on 16 December.</p>
 <div class="facts">
 <div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-131524</div></div><div class="fact"><div class="k">CVSS 3.1</div><div class="v red">10.0</div></div><div class="fact"><div class="k">Workaround</div><div class="v red">None</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="Cisco ASA pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=cisco-asa">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>18 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>30 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -82,6 +82,7 @@
 <li><b>Nov 2026</b>Cisco PSIRT learns of active exploitation.</li>
 <li><b>16 Dec 2026</b>Cisco publishes CVE-2026-131524 (CVSS 10.0) and four SSL VPN login flaws. CISA adds it to KEV, due 19 December.</li>
 <li><b>18 Dec 2026</b>ValorOps tracker published.</li>
+<li><b>30 Dec 2026</b>Moved to still exploitable. No new exploitation reporting in the 14 days since CISA added it to KEV. Unpatched firewalls are still at risk.</li>
 </ul>
 </section>
 
