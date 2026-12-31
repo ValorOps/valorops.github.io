@@ -31,11 +31,11 @@
 <div class="facts">
 <div class="fact"><div class="k">CVE</div><div class="v mono" style="font-size:16px">CVE-2026-123903</div></div>
 <div class="fact"><div class="k">CVSS 3.1</div><div class="v red">9.8</div></div>
-<div class="fact"><div class="k">Patch</div><div class="v">8.0 U3m, 9.0.2.0300, 9.1.2</div></div>
+<div class="fact"><div class="k">Patch</div><div class="v">8.0 U3n, 9.0.2.0400, 9.1.2.0100</div></div>
 <div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 18 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="vCenter pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=vcenter">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>17 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
+<p class="meta"><span>Updated <b>31 Dec 2026</b></span><span>Read time <b>5 min</b></span></p>
 </div>
 </main>
 
@@ -46,12 +46,13 @@
 <p>CVE-2026-123903 is an authentication bypass in the VMware Directory Service (vmdir), the LDAP directory behind vCenter Single Sign-On. Broadcom fixed it on 24 November in <a href="https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626" rel="noopener">VMSA-2026-0011</a>, rated it 9.8 (<code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code>) and listed no workaround. It has not shared technical details.</p>
 <p>The public proof-of-concept and <a href="https://www.hivepro.com/threat-advisory/ai-driven-actor-hijacks-vcenter-sso-via-cve-2026-123903" rel="noopener">Hive Pro's analysis</a> fill the gap. An attacker starts a login as the SSO administrator and sends a bogus proof. vmdir rejects the login but keeps the claimed identity on the connection, so every later request on that session runs as administrator. No password, no key, no user action.</p>
 <p>It is the second critical vmdir bypass Broadcom patched in November. The first, CVE-2026-123890 in VMSA-2026-0009, was exploited as a zero-day by a suspected Chinese actor. <a href="flow/">Step through the attack flow</a> to see what the attacker did with it.</p>
+<p class="callout"><strong>Update, 31 December: a third exploited vCenter flaw.</strong> CISA added <a href="https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937" rel="noopener">CVE-2026-149566</a> to KEV on 30 December. It lets someone who already has vCenter admin rights run commands on the server (CVSS 7.2). The builds that fix CVE-2026-123903 do not fix it. I found no public report of who is using it, or of it being combined with the login bypass.</p>
 </section>
 
 <section>
 <h2>Who is affected</h2>
 <ul>
-<li><strong>vCenter 8.0 before 8.0 U3m.</strong> If you already went to 8.0 U3m for last week's CVE-2026-123890, you are covered for this one too.</li>
+<li><strong>vCenter 8.0 before 8.0 U3m.</strong> If you already went to 8.0 U3m for last week's CVE-2026-123890, you are covered for this one too, but not for CVE-2026-149566. That needs 8.0 U3n.</li>
 <li><strong>vCenter in VCF or vSphere Foundation 9.0 and 9.1.</strong> Fixed in 9.0.2.0300 and 9.1.2. The builds that fixed CVE-2026-123890 (9.0.2.0200 and 9.1.1.0200) are still exposed to this one. VCF 5.x gets the fix in 5.2.5.</li>
 <li><strong>vCenter 7.0, 6.7 and 6.5.</strong> No public fix. Extended-support customers go through Broadcom Support. Treat the rest as permanently vulnerable.</li>
 <li><strong>Telco Cloud Infrastructure 3.0</strong> and other products that embed vCenter, per the advisory.</li>
@@ -69,7 +70,7 @@
 <section>
 <h2>What to do first</h2>
 <ol>
-<li><strong>Patch now.</strong> 8.0 U3m, 9.0.2.0300 or 9.1.2 (VCF 5.2.5). There is no workaround to buy time.</li>
+<li><strong>Patch now.</strong> Go to 8.0 U3n, 9.0.2.0400 or 9.1.2.0100, which also fix CVE-2026-149566. On VCF 5.x, 5.2.5 fixes the login bypass and the async patch to 8.0 U3n fixes the newer flaw. There is no workaround for either.</li>
 <li><strong>Take vCenter off the internet.</strong> Block TCP 389, 636, 2012, 2014, 2020, 5480, 443 and 22 from everywhere but admin networks or jump hosts with MFA.</li>
 <li><strong>Hunt for rogue admins.</strong> List every member of Administrators, SystemConfiguration.Administrators, LicenseService.Administrators and BashShellAdministrators. Remove <code>svcmon</code>, any <code>svc-vpx</code> or <code>vwsrp</code> account and any service-style account nobody can explain. Patching does not remove them.</li>
 <li><strong>If it was exposed before you patched, assume the signing key is gone.</strong> Replace the STS signing certificate and private key so forged SAML tokens stop working, and confirm the identity source has not been repointed.</li>
@@ -90,6 +91,9 @@
 <li><b>16 Dec 2026</b>ValorOps tracker published.</li>
 <li><b>16 Dec 2026</b>Lupovis sees four sources get past the bypass. Three create rogue <code>svc-vpx</code> administrator accounts, each in under three seconds, and one logs in with an account another source made minutes earlier.</li>
 <li><b>17 Dec 2026</b>Lupovis logs one new source running the full chain. It deletes its accounts and ends with binds that Lupovis reads as a check for a honeypot. Tracker updated to 33 indicators with the account names, passwords and user agents from Lupovis.</li>
+<li><b>17 Dec 2026</b>Broadcom patches CVE-2026-149566, a command injection in vCenter that needs admin rights, in VMSA-2026-0012.</li>
+<li><b>30 Dec 2026</b>CISA adds CVE-2026-149566 to KEV as exploited, with a 2 January due date and forensic triage for federal agencies. It is the third vCenter flaw listed as exploited in two months.</li>
+<li><b>31 Dec 2026</b>Tracker updated to 36 indicators with the three builds that fix it.</li>
 </ul>
 </section>
 </article>
@@ -116,6 +120,8 @@
 <h3>Sources</h3>
 <ul class="note">
 <li><a href="https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626" rel="noopener">Broadcom VMSA-2026-0011</a></li>
+<li><a href="https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937" rel="noopener">Broadcom VMSA-2026-0012</a></li>
+<li><a href="https://www.securityweek.com/third-vmware-vcenter-flaw-flagged-as-exploited-in-two-months/" rel="noopener">SecurityWeek: third exploited vCenter flaw</a></li>
 <li><a href="https://www.hivepro.com/threat-advisory/ai-driven-actor-hijacks-vcenter-sso-via-cve-2026-123903" rel="noopener">Hive Pro: AI-driven actor hijacks vCenter SSO</a></li>
 <li><a href="https://www.securityweek.com/critical-vmware-vcenter-flaw-exploited-in-ai-assisted-attack/" rel="noopener">SecurityWeek</a></li>
 <li><a href="https://www.rapid7.com/blog/post/etr-cve-2026-123903-critical-vmware-directory-service-authentication-bypass-affects-vcenter/" rel="noopener">Rapid7 ETR</a></li>
