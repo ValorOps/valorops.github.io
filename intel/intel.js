@@ -1,7 +1,7 @@
 (() => {
   const CAMPAIGNS = [{
     slug: 'nemesiis', short: 'NemesIIS', title: 'NemesIIS and ARTEX', status: 'active',
-    cve: 'CVE-2026-142748', cvss: '9.8', updated: '30 Dec 2026', checked: '30 Dec 2026',
+    cve: 'CVE-2026-142748', cvss: '9.8', updated: '31 Dec 2026', checked: '31 Dec 2026',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent',
     links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', '../honeypot/'], ['CSV', 'nemesiis/iocs.csv']]
@@ -25,13 +25,13 @@
     links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', '../honeypot/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
   }, {
     slug: 'vcenter', short: 'vCenter', title: 'VMware vCenter directory auth bypass', status: 'active',
-    cve: 'CVE-2026-123903', cvss: '9.8', updated: '17 Dec 2026', checked: '30 Dec 2026',
-    summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. CISA KEV, due 18 Dec.',
-    tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 cve-2026-123890 hive pro ai-assisted kev esxi',
+    cve: 'CVE-2026-123903', cvss: '9.8', updated: '31 Dec 2026', checked: '31 Dec 2026',
+    summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. A third vCenter flaw, CVE-2026-149566, was listed as exploited on 30 Dec and needs a newer build.',
+    tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 vmsa-2026-0012 cve-2026-123890 cve-2026-149566 hive pro ai-assisted kev esxi',
     links: [['Brief', 'vcenter/', true], ['Attack flow', 'vcenter/flow/'], ['Indicator tracker', 'vcenter/iocs/'], ['CSV', 'vcenter/iocs.csv']]
   }, {
     slug: 'fortiweb', short: 'FortiWeb', title: 'FortiWeb GUI authentication bypass', status: 'active',
-    cve: 'CVE-2026-142383', cvss: '9.8', updated: '23 Dec 2026', checked: '30 Dec 2026',
+    cve: 'CVE-2026-142383', cvss: '9.8', updated: '23 Dec 2026', checked: '31 Dec 2026',
     summary: 'One unauthenticated request to the FortiWeb admin GUI acts as the built-in admin. Exploited from 15 Dec to plant backdoor admins that survive the patch; one intruder stole the WAF config and signed in to internal apps. CISA KEV, due 19 Dec.',
     tags: 'fortinet fortiweb waf web application firewall path traversal cwe-22 auth bypass fwbcgi backdoor admin fg-ir-26-280 lava security cve-2025-64446 kev',
     links: [['Brief', 'fortiweb/', true], ['Attack flow', 'fortiweb/flow/'], ['Indicator tracker', 'fortiweb/iocs/'], ['CSV', 'fortiweb/iocs.csv']]
