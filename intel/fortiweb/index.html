@@ -25,14 +25,14 @@
 <p class="crumbs"><a href="../">Intel</a> / FortiWeb</p>
 <div class="brief-hero">
 <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
-<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<span class="chip mon"><span class="dot" aria-hidden="true"></span>Still exploitable: no longer tracked daily</span>
 <h1>FortiWeb bypass: one request, <em>a backdoor admin that outlives the patch.</em></h1>
 <p class="lede">A path trick in the FortiWeb management GUI lets anyone on the internet act as the built-in admin. Attackers started planting their own admin accounts six days after the patch, and one used its account to steal the WAF's configuration and walk into the applications behind it.</p>
 <div class="facts">
 <div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-142383</div></div><div class="fact"><div class="k">CVSS</div><div class="v red">9.8</div></div><div class="fact"><div class="k">Patch</div><div class="v">8.0.6, 7.6.10, 7.4.14, 7.2.13</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 19 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="FortiWeb pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/?c=fortiweb">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>23 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>1 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -87,6 +87,7 @@
 <li><b>18 Dec 2026</b>ValorOps tracker published with 25 indicators.</li>
 <li><b>18 Dec 2026</b>Fortinet updates FG-IR-26-280 to say the flaw is under active exploitation and lists five source IPs.</li>
 <li><b>23 Dec 2026</b>Tracker updated to 30 indicators with Fortinet's five IPs.</li>
+<li><b>1 Jan 2027</b>Moved to still exploitable. No new exploitation reporting in the 14 days since Fortinet confirmed attacks. Unpatched appliances are still at risk, and the patch does not remove planted admin accounts.</li>
 </ul>
 </section>
 
