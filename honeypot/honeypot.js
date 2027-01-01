@@ -1,6 +1,7 @@
 // valorops.dev Honeypot page: the decoy's own log, live.
 // Reads the JSON named in <body data-feed> (the nemesiis-sensor-feed Cloudflare Worker):
-// {status, since, updated, events:[{ts, src, asn, cc, kind: probe|exploit|post|artex, campaign, method, path, ua, markers[], attck[], note}]}
+// {status, since, updated, events:[{ts, src, asn, cc, kind: probe|exploit|post|artex, campaign, method, path, ua, markers[], attck[], note, known}]}
+// src is "withheld-xxxxxx" when an address isn't published; the label stays the same for that source.
 // Privacy: the decoy's own address, ports and location are never in the feed or on this page,
 // and the Worker publishes hits 15 minutes late, floored to 10 minutes, with requests
 // reduced to known shapes (no attacker-typed text).
@@ -8,7 +9,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defang = ip => String(ip || '').replace(/\.(?=[^.]*$)/, '[.]');
+const hidden = ip => /^withheld-/.test(ip);
+const defang = ip => hidden(ip) ? String(ip).replace('withheld-', 'withheld #') : String(ip || '').replace(/\.(?=[^.]*$)/, '[.]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FEED = document.body.dataset.feed;
 const CAMPS = [
@@ -21,6 +23,10 @@ const CAMPS = [
 const CAMP = Object.fromEntries(CAMPS.map(c => [c.slug, c]));
 const KC = {probe:'#7d8fa6', exploit:'#ff5f57', post:'#d4af37', artex:'#b48cff'};
 const KL = {probe:'Probe', exploit:'Exploit attempt', post:'Post-exploit', artex:'ARTEX'};
+// Malware the sensor caught that matches a file researchers have published. The Worker sends only the id.
+const KNOWN = {nmsloader:{name:'NmsLoader', file:'godpotato_loader.exe', sha:'99e2740d5b3ce0b2d3b72e624530c20a48343333288eee41fa0cdd830abfefd9', campaign:'nemesiis',
+  what:'A loader that stays in the web server\'s memory instead of landing on disk. Researchers found that it switches off a Windows malware check (AMSI), decrypts a second program, and uses GodPotato to gain full control of the server.',
+  links:[['Blackfish Security: teardown', 'https://blackfish-defended.com/research/nemesiis-fileless-stage2-turf-war/'], ['AlphaCTI: full attack chain', 'https://alphacti.us/research-nemesiis.html'], ['Delft Threat Intelligence Lab: report (PDF)', 'https://delftintellab.com/reports/nemesiis-exploitation-report.pdf']]}};
 let regionName = cc => cc;
 try { const dn = new Intl.DisplayNames(['en'], {type:'region'}); regionName = cc => { try { return dn.of(cc) || cc } catch (e) { return cc } }; } catch (e) {}
 
@@ -35,10 +41,11 @@ const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u20
 const norm = e => {
   const t = Date.parse(e.ts) || 0, c = CAMP[e.campaign] ? e.campaign : 'nemesiis';
   const note = clean(e.note, 300), req = (clean(e.method, 10) + ' ' + clean(e.path, 200)).trim() || note || '(request)';
-  return {ts:e.ts, t, src:clean(e.src, 45), asn:clean(e.asn, 12), cc:clean(e.cc, 2).toUpperCase(), campaign:c, kind: KC[e.kind] ? e.kind : 'probe', req,
+  return {ts:e.ts, t, src:clean(e.src, 45), asn:clean(e.asn, 12), cc:clean(e.cc, 2).toUpperCase(), campaign:c, kind: KC[e.kind] ? e.kind : 'probe', req, known: Object.hasOwn(KNOWN, e.known) ? e.known : '',
     ua:clean(e.ua, 160), note, markers:(Array.isArray(e.markers) ? e.markers : []).slice(0, 6).map(m => clean(m, 60)),
-    attck:(Array.isArray(e.attck) ? e.attck : []).filter(a => /^T\d{4}(\.\d{3})?$/.test(a)), country: e.cc ? regionName(clean(e.cc, 2).toUpperCase()) : 'Unknown'};
+    attck:(Array.isArray(e.attck) ? e.attck : []).filter(a => /^T\d{4}(\.\d{3})?$/.test(a)), country: e.cc ? regionName(clean(e.cc, 2).toUpperCase()) : hidden(e.src) ? 'Withheld' : 'Unknown'};
 };
+const where = e => hidden(e.src) ? 'address not published' : (e.asn || 'AS unknown') + ' · ' + e.country;
 const r5 = t => new Date(Math.floor(t / 6e5) * 6e5); // the feed itself is floored to 10 min
 const hhmm = t => r5(t).toTimeString().slice(0, 5);
 const stamp = t => r5(t).toLocaleString(undefined, {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
@@ -63,7 +70,7 @@ function line(e, fast) {
   typeInto(d.querySelector('.rq'), e.req, fast);
   const sub = (txt, cls) => { const go = () => { raw(esc(txt), 'sub ' + cls) }; fast ? go() : setTimeout(go, 450) };
   if (e.kind === 'exploit') { sub('↳ decoy answers as if it worked. Waiting for the next move…', ''); if (!fast && !reduced) { scr.classList.remove('glitch'); void scr.offsetWidth; scr.classList.add('glitch') } }
-  if (e.kind === 'post') sub('↳ they believed it. Logged what they tried to run' + (e.note ? ': ' + e.note : '.'), 'post');
+  if (e.kind === 'post') sub('↳ they believed it. Logged what they did next' + (e.note ? ': ' + e.note : '.'), 'post');
   if (e.kind === 'artex' && e.markers && e.markers.length) sub('↳ ARTEX markers: ' + e.markers.join(', '), '');
   cursor();
 }
@@ -101,7 +108,7 @@ function watch(e) {
   if (!cur || cur.src !== e.src) { const mine = EV.filter(x => x.src === e.src && x.t <= e.t); cur = {src:e.src, stages:new Set(mine.map(x => x.kind === 'artex' ? 'probe' : x.kind)), n:mine.length || 1} }
   else { cur.n++; cur.stages.add(e.kind === 'artex' ? 'probe' : e.kind) }
   const st = [['probe','Recon','#7d8fa6'], ['exploit','Exploit','#ff5f57'], ['post','Post','#d4af37']];
-  $('wBody').innerHTML = `<div class="ip">${esc(defang(e.src))}</div><div class="who">${esc(e.asn || 'AS unknown')} · ${esc(e.country)}</div><div class="who">Going after <b style="color:var(--ink)">${esc(CAMP[e.campaign].name)}</b> · ${cur.n} request${cur.n > 1 ? 's' : ''}</div>
+  $('wBody').innerHTML = `<div class="ip">${esc(defang(e.src))}</div><div class="who">${esc(where(e))}</div><div class="who">Going after <b style="color:var(--ink)">${esc(CAMP[e.campaign].name)}</b> · ${cur.n} request${cur.n > 1 ? 's' : ''}</div>
   <div class="chain">${st.map(([k, l, c]) => `<div style="--c:${c}" class="${cur.stages.has(k) ? 'on' : ''}">${l}</div>`).join('')}</div><div class="last">${esc(e.req)}</div>`;
 }
 const sc = $('scope'), sx = sc.getContext('2d');
@@ -146,7 +153,7 @@ function personas() {
 }
 function funnel() {
   const by = k => new Set(EV.filter(e => e.kind === k).map(e => e.src)).size, p = new Set(EV.map(e => e.src)).size, x = by('exploit'), q = by('post');
-  const st = [['Showed up', p, 'Sent anything at all to one of the six decoys', 'var(--probe)'], ['Tried the exploit', x, 'Sent a real exploit request for the CVE', 'var(--red)'], ['Kept going', q, 'Believed it worked and ran commands next', 'var(--gold)']];
+  const st = [['Showed up', p, 'Sent anything at all to one of the six decoys', 'var(--probe)'], ['Tried the exploit', x, 'Sent a real exploit request for the CVE', 'var(--red)'], ['Kept going', q, 'Believed it worked, then uploaded malware or ran commands', 'var(--gold)']];
   $('funnel').innerHTML = st.map(([t, n, s, c], i) => `<div class="card fstage"><div class="eyebrow" style="color:${c}">Stage ${i + 1}</div><div class="n">${n}</div><h3 style="font-size:1rem;margin-top:6px">${t}</h3><p>${s}</p><div class="bar"><i style="background:${c}" data-w="${p ? (n / p * 100).toFixed(1) : 0}%"></i></div>${i < 2 && n ? `<span class="drop">${Math.round(st[i + 1][1] / n * 100)}% continue →</span>` : ''}</div>`).join('');
   requestAnimationFrame(() => document.querySelectorAll('#funnel .bar i').forEach(i => i.style.width = i.dataset.w));
 }
@@ -158,7 +165,7 @@ function sessions() {
   $('sessions').innerHTML = best.map((a, i) => {
     const grp = []; a.slice().reverse().forEach(x => { const g = grp[grp.length - 1]; if (g && g.e.req === x.req && g.e.kind === x.kind) { g.n++; g.last = x } else grp.push({e:x, n:1, last:x}) });
     const steps = grp.slice(-5), e = a[0], more = grp.slice(0, -5).reduce((s, g) => s + g.n, 0);
-    return `<article class="card sess"><div class="who"><span class="ip">${esc(defang(e.src))}</span><span class="tag k-${a.some(x => x.kind === 'exploit') ? 'exploit' : 'probe'}">${esc(CAMP[e.campaign].name)}</span></div><div class="asn">${esc(e.asn || 'AS unknown')} · ${esc(e.country)} · ${a.length} request${a.length > 1 ? 's' : ''}</div>
+    return `<article class="card sess"><div class="who"><span class="ip">${esc(defang(e.src))}</span><span class="tag k-${a.some(x => x.kind === 'exploit') ? 'exploit' : 'probe'}">${esc(CAMP[e.campaign].name)}</span></div><div class="asn">${esc(where(e))} · ${a.length} request${a.length > 1 ? 's' : ''}</div>
     <ol data-sess="${i}">${more > 0 ? `<li class="on more" style="--c:var(--line-2)">… ${more} earlier request${more > 1 ? 's' : ''}</li>` : ''}${steps.map(({e:x, n, last}) => `<li style="--c:${KC[x.kind]}"><b>${KL[x.kind]}${n > 1 ? ' ×' + n : ''}</b> · ${stamp(x.t)}${n > 1 && stamp(last.t) !== stamp(x.t) ? ' to ' + stamp(last.t) : ''}<br><code>${esc(x.req.length > 140 ? x.req.slice(0, 140) + '…' : x.req)}</code></li>`).join('')}</ol>
     <button class="btn" type="button" data-replay="${i}">▶ Replay this attacker</button></article>`;
   }).join('');
@@ -173,7 +180,7 @@ function replaySess(i, instant) {
 function intel() {
   const cnt = f => { const m = {}; EV.forEach(e => { const k = f(e); m[k] = (m[k] || 0) + 1 }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6) };
   const lb = rows => { const mx = rows[0] ? rows[0][1] : 1; return rows.length ? rows.map(([n, c]) => `<li><span class="nm">${esc(n)}</span><span class="ct">${c}</span><span class="b"><i style="width:${c / mx * 100}%"></i></span></li>`).join('') : '<li class="empty">Nothing yet</li>' };
-  $('lbCountry').innerHTML = lb(cnt(e => e.country)); $('lbAsn').innerHTML = lb(cnt(e => e.asn || 'Unknown'));
+  $('lbCountry').innerHTML = lb(cnt(e => e.country)); $('lbAsn').innerHTML = lb(cnt(e => e.asn || (hidden(e.src) ? 'Withheld' : 'Unknown')));
   const grid = Array.from({length:7}, () => new Array(24).fill(0)); EV.forEach(e => { const t = new Date(e.t); grid[t.getDay()][t.getHours()]++ });
   const mx = Math.max(1, ...grid.flat()), days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   $('heat').innerHTML = grid.map((r, i) => `<em>${days[i]}</em>` + r.map((v, h) => `<span title="${days[i]} ${h}:00, ${v} hit${v === 1 ? '' : 's'}" style="background:rgba(255,95,87,${v ? (.15 + v / mx * .8).toFixed(2) : .05})"></span>`).join('')).join('') + '<em></em>' + Array.from({length:24}, (_, h) => `<em style="text-align:center">${h % 6 ? '' : h}</em>`).join('');
@@ -183,7 +190,15 @@ function intel() {
 }
 function row(e) {
   const kn = known.get(e.src);
-  return `<tr><td class="m">${stamp(e.t)}</td><td class="m">${esc(defang(e.src))}${kn ? `<span class="intree" title="In the ${esc([...kn].map(k => CAMP[k] ? CAMP[k].name : k).join(', '))} tracker">in tracker</span>` : ''}<br><span style="color:var(--ink-dim);font-family:var(--sans)">${esc(e.cc || '--')} · ${esc(e.asn || 'AS unknown')}</span></td><td><span class="tag k-${e.kind}">${KL[e.kind]}</span><br><a class="tg" href="../intel/${e.campaign}/" style="font-size:13px">${esc(CAMP[e.campaign].name)}</a></td><td class="m"><div class="rq">${esc(e.req)}</div>${e.ua ? `<div style="color:var(--ink-dim);font-size:12px;margin-top:3px">${esc(e.ua)}</div>` : ''}</td><td class="m hide-s">${e.attck.map(t => `<a class="tg" href="https://attack.mitre.org/techniques/${esc(t.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(t)}</a>`).join(' ')}</td></tr>`;
+  return `<tr><td class="m">${stamp(e.t)}</td><td class="m">${esc(defang(e.src))}${kn ? `<span class="intree" title="In the ${esc([...kn].map(k => CAMP[k] ? CAMP[k].name : k).join(', '))} tracker">in tracker</span>` : ''}<br><span style="color:var(--ink-dim);font-family:var(--sans)">${esc(hidden(e.src) ? 'address not published' : (e.cc || '--') + ' · ' + (e.asn || 'AS unknown'))}</span></td><td><span class="tag k-${e.kind}">${KL[e.kind]}</span><br><a class="tg" href="../intel/${e.campaign}/" style="font-size:13px">${esc(CAMP[e.campaign].name)}</a></td><td class="m"><div class="rq">${esc(e.req)}</div>${e.ua ? `<div style="color:var(--ink-dim);font-size:12px;margin-top:3px">${esc(e.ua)}</div>` : ''}${e.known ? `<a class="tg" href="#known" style="font-size:12px">Matches ${esc(KNOWN[e.known].name)}</a>` : ''}</td><td class="m hide-s">${e.attck.map(t => `<a class="tg" href="https://attack.mitre.org/techniques/${esc(t.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(t)}</a>`).join(' ')}</td></tr>`;
+}
+function knownTools() {
+  const rows = Object.entries(KNOWN).map(([id, k]) => ({k, d:EV.filter(e => e.known === id)})).filter(x => x.d.length);
+  $('known').hidden = !rows.length;
+  $('knownList').innerHTML = rows.map(({k, d}) => { const n = new Set(d.map(e => e.src)).size; return `<article class="card known"><div class="eyebrow">${esc(CAMP[k.campaign].sub)} · ${esc(CAMP[k.campaign].cve)}</div><h3>${esc(k.name)}</h3><p>${esc(k.what)}</p>
+    <p><b>Caught here:</b> uploaded ${d.length} time${d.length > 1 ? 's' : ''} by ${n} source${n > 1 ? 's' : ''}, last ${ago(d[0].t)}.</p>
+    <dl><dt>File name</dt><dd>${esc(k.file)}</dd><dt>SHA-256</dt><dd>${esc(k.sha)}</dd></dl>
+    <p class="refs">${k.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}<a href="../intel/${k.campaign}/">Campaign brief</a></p></article>` }).join('');
 }
 let shown = 25;
 function table() {
@@ -191,7 +206,7 @@ function table() {
   $('moreRows').hidden = EV.length <= shown; $('moreRows').textContent = 'Show ' + Math.min(50, EV.length - shown) + ' more of ' + (EV.length - shown) + ' remaining';
 }
 $('moreRows').addEventListener('click', () => { shown += 50; table() });
-function sections() { strip(); personas(); funnel(); sessions(); intel(); table(); board() }
+function sections() { strip(); personas(); funnel(); sessions(); knownTools(); intel(); table(); board() }
 
 /* ---------- filter, live polling, replay ---------- */
 function setFilter(c) {
@@ -206,7 +221,7 @@ function pump() {
   if (mode === 'live' && drip.length) {
     const e = drip.shift(); if (!filter || e.campaign === filter) onEvent(e);
     const tb = $('rows'); if (!filter || e.campaign === filter) { tb.insertAdjacentHTML('afterbegin', row(e)); tb.firstElementChild.classList.add('new'); if (tb.children.length > shown) tb.lastElementChild.remove() }
-    if (!drip.length) { strip(); personas(); funnel(); sessions(); intel(); board() }
+    if (!drip.length) { strip(); personas(); funnel(); sessions(); knownTools(); intel(); board() }
   }
   setTimeout(pump, drip.length > 20 ? 250 : 900);
 }
@@ -262,7 +277,7 @@ $('mLive').addEventListener('click', () => setMode('live'));
 $('mReplay').addEventListener('click', () => setMode(mode === 'replay' ? 'live' : 'replay'));
 
 $('copyIps').addEventListener('click', async () => {
-  const ips = [...new Set(EV.filter(e => e.kind !== 'probe').map(e => e.src))];
+  const ips = [...new Set(EV.filter(e => e.kind !== 'probe' && !hidden(e.src)).map(e => e.src))];
   if (!ips.length) return toast('No exploit sources yet');
   try { await navigator.clipboard.writeText(ips.join('\n')); toast(ips.length + ' IPs copied') } catch (e) { toast('Copy blocked by the browser') }
 });
