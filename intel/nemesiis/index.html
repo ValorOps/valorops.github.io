@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>31 Dec 2026</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>1 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -70,6 +70,9 @@
 <li><strong>From web server to domain controller.</strong> Lupovis read the files of an operator that reached SYSTEM on 54 servers through NemesIIS. Six were domain controllers, and its tools pulled every password hash from them. Look for a domain account named <code>svcprobe1</code> and a scheduled task named <code>chp</code>.</li>
 <li><strong>An AI agent farm.</strong> A Russian-language crew runs up to 60 AI agents and only counts a network as finished once it fully controls the domain. By 11 December it had queued 139 networks through NemesIIS and finished two.</li>
 <li><strong>Ransomware in under a minute.</strong> ThreatDown logged a server hit on 10 December where Weaxor ransomware ran 57 seconds after the first attack packet.</li>
+<li><strong>A mining worm that turned into ransomware.</strong> The GUNLIB worm spreads through NemesIIS and mines Monero. On 22 December it started to carry ransomware. Cyfar found that the first six builds fail, so the original files are still there next to small <code>.xmr</code> files. A build from 25 December encrypts for real, and newer ones use <code>.HappyQQ</code>. Do not run its own unlock. CGSEC showed that locked files can sometimes be saved: copy <code>C:\Windows\Temp\payload\ransom.key</code> before any cleanup, and keep web logs that show requests starting with <code>/RKEY-</code>.</li>
+<li><strong>Ransomware with a recovered key.</strong> Files ending in <code>.nmss</code> may be recoverable without paying. Divert got the attacker's private key from an exposed server and asks owners to write to hello@divert.cloud with proof of ownership.</li>
+<li><strong>Exchange servers through Outlook on the web.</strong> CIS saw US state and local governments hit from 9 to 11 December. It reports attackers using the Exchange pages <code>popout.aspx</code> and <code>signout.aspx</code>, and reading machine keys from an Exchange server between 11 and 16 December.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
 <li><strong>Ransomware.</strong> At least one cluster (tracked in the indicator tracker as Sorry ransomware) creates hidden admin accounts and swaps in lookalike pages. Seqrite tied Sorry to NemesIIS on one server to the second: the exploit request and the ransomware staging folder share a timestamp, and the encryptor only ever runs in memory. Bitdefender's indicator file adds a Mallox ransomware binary dropped as <code>svchost.&lt;random&gt;.exe</code> in System32, next to a Cobalt Strike beacon. watchTowr reports that CISA now marks NemesIIS as known to be used in ransomware campaigns. VMRay found that the Weaxor ransomware dropped through NemesIIS (a Mallox offshoot that renames files to <code>.rox</code>) dumps credentials from LSASS and the SAM database before it encrypts, and sends them to a separate server. Treat every credential on a hit server as stolen, even after a restore.</li>
 </ul>
@@ -147,6 +150,9 @@
 <li><b>31 Dec 2026</b>GreyNoise now counts 26,519 IPs probing for or exploiting NemesIIS, up from 21,342 on 27 December, and about 14.7 million exploit sessions since disclosure. It has logged 604 intrusions on its own IIS servers.</li>
 <li><b>31 Dec 2026</b>Tracker updated to 2105 indicators. Added servers, tools and file names from three Lupovis reports published between 14 and 17 December, and two attacker servers from Hunt.io.</li>
 <li><b>31 Dec 2026</b>New to the brief: an operator that went from web servers to domain controllers, and an AI agent farm. Both come from those Lupovis reports.</li>
+<li><b>1 Jan 2027</b>Tencent says its cloud firewall blocked about 17.9 million NemesIIS requests from about 30,000 source IPs between 9 and 22 December. Attacks were still running on 24 December.</li>
+<li><b>1 Jan 2027</b>Tracker updated to 2469 indicators. Added the GUNLIB worm and its ransomware (Cyfar and CGSEC), newer files and domains from the operator behind the Autohunt worm (CGSEC), and the .nmss ransomware, its miner and a list of linked servers from Divert.</li>
+<li><b>1 Jan 2027</b>New to the brief: GUNLIB, file recovery for .nmss victims, and the Exchange route CIS reported.</li>
 </ul>
 </section>
 </article>
@@ -246,6 +252,13 @@
 <li><a href="https://www.lupovis.io/blog/iis2bleed-attacker-toolkits-60488-targets-five-request-probe" rel="noopener">Lupovis: two operators, NemesIIS and IIS2Bleed</a></li>
 <li><a href="https://www.lupovis.io/blog/ai-cve-farm-60-agents-domain-admin-golden-tickets" rel="noopener">Lupovis: AI agent farm</a></li>
 <li><a href="https://www.lupovis.io/blog/iis2bleed-inside-the-network-internal-iis-servers" rel="noopener">Lupovis: IIS2Bleed inside the network</a></li>
+<li><a href="https://cyfar.ca/engagements/nemesiis-worm-ransomware-intact-files-until-december-25th" rel="noopener">Cyfar: GUNLIB worm ransomware</a></li>
+<li><a href="https://cgsec.dev/research/gunlib-ransomware-recovery/" rel="noopener">CGSEC: what GUNLIB victims can recover</a></li>
+<li><a href="https://github.com/cgsec-labs/nemesiis-kuaigominer-2026" rel="noopener">CGSEC indicator files</a></li>
+<li><a href="https://divert.cloud/blog/counter-recon-to-nemesiis-ransomware-keys" rel="noopener">Divert: recovered .nmss ransomware keys</a></li>
+<li><a href="https://tenex.ai/blog/nemesiis-cve-2026-142748-findings" rel="noopener">TENEX.AI: findings from week one</a></li>
+<li><a href="https://www.cisecurity.org/insights/blog/mass-nemesiis-exploitation-leads-to-rce-on-sltt-web-servers" rel="noopener">CIS: attacks on state and local governments</a></li>
+<li><a href="https://tencent.security/nemesiis-cve-2026-142748-exploitation-analysis-remediation-and-proactive-defense-2/" rel="noopener">Tencent: firewall data, 9 to 22 December</a></li>
 <li><a href="../../honeypot/" rel="noopener">Valorops honeypot sensor</a></li>
 </ul>
 </div>
