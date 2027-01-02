@@ -6,6 +6,36 @@
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent gunlib happyqq nmss ransomware',
     links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', '../honeypot/'], ['CSV', 'nemesiis/iocs.csv']]
   }, {
+    slug: 'papercut', short: 'PaperCut', title: 'PaperCut NG/MF zero-day chain', status: 'active',
+    cve: 'CVE-2026-160619', cvss: '9.2', updated: '2 Jan 2027', checked: '2 Jan 2027',
+    summary: 'Attackers chained up to four unpatched flaws to run code on internet-facing print servers, and a Monero crew was using its own route by 25 Dec. Fixed in 26.0.8 and 25.0.15; version 24 gets no fix. CISA KEV, due 2 Jan.',
+    tags: 'papercut ng mf print server printing zero-day cve-2026-160620 cve-2026-160621 cve-2026-160616 cve-2026-160617 cve-2026-160618 cve-2026-150054 cve-2026-94182 deserialization monero miner xmrig p2s kdev edgeupdsvc wincachesync 9191 lupovis esentire kev education school',
+    links: [['Brief', 'papercut/', true], ['Attack flow', 'papercut/flow/'], ['Indicator tracker', 'papercut/iocs/'], ['CSV', 'papercut/iocs.csv']]
+  }, {
+    slug: 'halopsa', short: 'HaloPSA', title: 'HaloPSA Halo2Shell takeover', status: 'active',
+    cve: 'CVE-2026-160777', cvss: '9.8', updated: '2 Jan 2027', checked: '2 Jan 2027',
+    summary: 'One anonymous ticket request leads to full control of a self-hosted HaloPSA server and the client secrets in it. Exploited within 12 hours of the public exploit. Fixed in 2.250.115 and 2.264.9. CISA KEV, due 3 Jan.',
+    tags: 'halo halopsa halo2shell haloitsm psa msp ticketing cve-2026-160778 slack import sql wkhtmltoimage system huntress lupovis monero miner self-hosted kev iis sentitems raven',
+    links: [['Brief', 'halopsa/', true], ['Attack flow', 'halopsa/flow/'], ['Indicator tracker', 'halopsa/iocs/'], ['CSV', 'halopsa/iocs.csv']]
+  }, {
+    slug: 'f5-apm', short: 'F5 BIG-IP APM', title: 'F5 BIG-IP APM code execution', status: 'active',
+    cve: 'CVE-2026-145717', cvss: '9.8', updated: '2 Jan 2027', checked: '2 Jan 2027',
+    summary: 'One request with no login runs code on BIG-IP devices that publish virtual desktops. Used on 27 Dec to add a hidden admin and open a shell in three seconds; some intruders patch the hole behind them. Hotfixes are out. CISA KEV, was due 12 Dec.',
+    tags: 'f5 big-ip bigip apm access policy manager vdi vmware view horizon tmm irule samlart jwt ldapservicesso winsync wocplugin k000163963 k000164487 lupovis rhysida kev edge',
+    links: [['Brief', 'f5-apm/', true], ['Attack flow', 'f5-apm/flow/'], ['Indicator tracker', 'f5-apm/iocs/'], ['CSV', 'f5-apm/iocs.csv']]
+  }, {
+    slug: 'netscaler', short: 'Citrix NetScaler', title: 'Citrix NetScaler session theft', status: 'active',
+    cve: 'CVE-2026-19490', cvss: '9.3', updated: '2 Jan 2027', checked: '2 Jan 2027',
+    summary: 'A SAML flaw hands out sessions with no login. One operator took 94 in eight seconds on 24 Dec, and others have since downloaded the target list. Run 14.1-73.64 or 13.1-64.43 and end every session after the upgrade. In CISA KEV.',
+    tags: 'citrix netscaler adc gateway saml sso single sign-on auth bypass cwe-288 storefront clientless vpn nsc_aaac anonymous ctx696939 ctx697390 cve-2026-88771 cve-2026-88772 cve-2026-88773 cve-2026-141110 socradar bishop fox previdian kev edge',
+    links: [['Brief', 'netscaler/', true], ['Attack flow', 'netscaler/flow/'], ['Indicator tracker', 'netscaler/iocs/'], ['CSV', 'netscaler/iocs.csv']]
+  }, {
+    slug: 'ios-d0wnp0ur', short: 'iOS 27 Safari', title: 'iOS 27 Safari flaw and the d0wnp0ur kit', status: 'active',
+    cve: 'CVE-2026-132519', cvss: '8.8', updated: '2 Jan 2027', checked: '2 Jan 2027',
+    summary: 'Opening a web page can be enough on iOS 27.0 to 27.2.1. Attackers had a public Safari exploit on live sites within about 14 hours. Unreliable so far, with no confirmed data theft. Update to 27.3.1 or later.',
+    tags: 'apple ios ipados iphone ipad safari webkit d0wnp0ur downpour exploit kit cve-2026-113897 darksword cookies session mobile mdm lockdown mode iverify report uri 27.3 27.3.1 26.7.4 drive-by',
+    links: [['Brief', 'ios-d0wnp0ur/', true], ['Attack flow', 'ios-d0wnp0ur/flow/'], ['Indicator tracker', 'ios-d0wnp0ur/iocs/'], ['CSV', 'ios-d0wnp0ur/iocs.csv']]
+  }, {
     slug: 'fortimanager', short: 'FortiManager', title: 'FortiManager authentication bypass', status: 'exploitable',
     cve: 'CVE-2026-147577', cvss: '9.6', updated: '23 Dec 2026', checked: '23 Dec 2026',
     summary: 'No-login code execution on the console that manages FortiGate fleets. Exploited on FortiManager 8.0.1 to 8.0.2 and 7.6.8; fixed in 8.0.3 and 7.6.9.',

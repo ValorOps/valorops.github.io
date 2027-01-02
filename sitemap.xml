@@ -99,4 +99,49 @@
   <url>
     <loc>https://valorops.dev/intel/veeam-vspc/iocs/</loc>
   </url>
+  <url>
+    <loc>https://valorops.dev/intel/papercut/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/papercut/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/papercut/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/halopsa/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/halopsa/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/halopsa/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/f5-apm/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/f5-apm/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/f5-apm/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/netscaler/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/netscaler/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/netscaler/iocs/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/ios-d0wnp0ur/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/ios-d0wnp0ur/flow/</loc>
+  </url>
+  <url>
+    <loc>https://valorops.dev/intel/ios-d0wnp0ur/iocs/</loc>
+  </url>
 </urlset>

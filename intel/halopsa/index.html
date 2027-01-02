@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HaloPSA Halo2Shell CVE-2026-160777 brief · Dillan Valor Intel</title>
+  <meta name="description" content="Halo2Shell turns one anonymous ticket request into full control of a self-hosted HaloPSA server. Who is affected, how to check for a break-in and why upgrading is not enough.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / HaloPSA</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>Halo2Shell: one anonymous ticket, <em>then the whole server.</em></h1>
+<p class="lede">A public exploit for HaloPSA goes from a ticket request with no login to full control of the Windows server behind it. Hosted customers were patched within hours. Anyone running their own server has to upgrade it and then check whether someone got there first.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-160777<br>CVE-2026-160778</div></div><div class="fact"><div class="k">CVSS 3.1</div><div class="v red">9.8 and 8.1</div></div><div class="fact"><div class="k">Fixed in</div><div class="v" style="font-size:16px">2.250.115 stable<br>2.264.9 beta</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 3 Jan</div></div>
+</div>
+<nav class="tabs" aria-label="HaloPSA pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>HaloPSA is the ticketing and billing system many MSPs and IT teams run their business on. On 27 December a researcher published a working exploit named Halo2Shell.</p>
+<ul>
+<li><strong>CVE-2026-160777 (9.8)</strong> is in the ticket API. A feature meant for importing tickets from Slack let a stranger run database commands with no login.</li>
+<li><strong>CVE-2026-160778 (8.1)</strong> is the same kind of flaw in the knowledge base voting endpoint.</li>
+</ul>
+<p>From there the tool creates its own administrator API key, stores files on the server through the email feature and gets the template preview to run them. <a href="https://www.huntress.com/blog/halo2shell-halopsa" rel="noopener">Huntress</a> says the published code then raises itself to SYSTEM, the highest level on a Windows server.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>Self-hosted HaloPSA</strong> before 2.250.115 on the stable branch or 2.264.9 on the beta branch. <a href="https://www.usehalo.com/checking-for-a-halo2shell-exploit" rel="noopener">Halo</a> says every earlier version is affected.</li>
+<li><strong>Hosted HaloPSA</strong> was patched by 06:25 UTC on 28 December. Halo reports no evidence of compromise there.</li>
+</ul>
+<p>Check the release date as well as the number. <a href="https://ryuslog.com/blog/halopsa-halo2shell-cve-2026-160777-cve-2026-160778-tickets-slack-import-sql-2-250-115" rel="noopener">Ryuslog</a> reports that beta builds 2.266.1 to 2.266.3 date from 15 December, before the fix, even though the number looks newer.</p>
+<p class="callout">A PSA holds client contacts, asset lists and the keys to everything it connects to, such as Microsoft 365 and remote management tools. A break-in here is a problem for every client of that provider.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Huntress saw the first attack on 28 December at 08:47 UTC, about 12 hours after the exploit was published. Three addresses sent 223 requests to one organization, and Huntress contained it before any program ran. <a href="https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306" rel="noopener">Halo</a> confirmed the same day that some unpatched self-hosted servers had been exploited.</p>
+<p><a href="https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s" rel="noopener">Lupovis</a> found that the Monero crew behind the <a href="../papercut/">PaperCut</a> mining wave also has a HaloPSA route. Its first HaloPSA victim fetched a miner config on 28 December at 15:13 UTC. It found seven such configs.</p>
+<p>CISA added CVE-2026-160777 to KEV on 31 December.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Take an unpatched server offline.</strong> Halo and Huntress both advise this over relying on firewall rules.</li>
+<li><strong>Save the evidence.</strong> Copy the IIS logs and every <code>SentItems</code> folder, and back up the database, before you upgrade. The upgrade could overwrite them.</li>
+<li><strong>Upgrade</strong> to 2.250.115 stable, 2.264.9 beta or later.</li>
+<li><strong>Run <a href="https://www.usehalo.com/checking-for-a-halo2shell-exploit" rel="noopener">Halo's checks</a></strong> even if you upgraded early. Look through the logs as far back as you hold them, and check password and setting changes since 1 November. The main signs are in the <a href="iocs/">tracker</a>.</li>
+<li><strong>Keep anonymous features off.</strong> As of 31 December Halo still recommends leaving unauthenticated functions disabled. Require single sign-on or a second factor for agents, and remove API applications you do not use.</li>
+<li><strong>If you find anything, isolate the server first.</strong> Then contact Halo and change every password, API key and secret stored in HaloPSA from a clean machine.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why patching isn't the end</h2>
+<p>Halo says it plainly: upgrading does not remove an attacker who already got in. An API key, a changed password or a Windows account they left behind could still work. The tool also deletes its own files and can rename everything, so an empty search lowers the odds but does not clear the server.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>27 Dec 2026</b>Exploit published at about 20:35 UTC. Halo confirms the flaw at 21:39 and takes all hosted servers offline an hour later.</li>
+<li><b>28 Dec 2026</b>Hosted servers patched by 06:25 UTC and files released for self-hosted customers. First attack seen at 08:47.</li>
+<li><b>28 Dec 2026</b>The mining crew's first HaloPSA config is fetched at 15:13 UTC.</li>
+<li><b>31 Dec 2026</b>CISA adds CVE-2026-160777 to KEV, due 3 January.</li>
+<li><b>2 Jan 2027</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://www.usehalo.com/checking-for-a-halo2shell-exploit" rel="noopener">Halo: check a self-hosted server</a></li>
+<li><a href="https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306" rel="noopener">Halo: incident page</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://www.usehalo.com/checking-for-a-halo2shell-exploit" rel="noopener">Halo: checking for the exploit</a></li>
+<li><a href="https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306" rel="noopener">Halo incident page</a></li>
+<li><a href="https://www.huntress.com/blog/halo2shell-halopsa" rel="noopener">Huntress</a></li>
+<li><a href="https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s" rel="noopener">Lupovis</a></li>
+<li><a href="https://ryuslog.com/blog/halopsa-halo2shell-cve-2026-160777-cve-2026-160778-tickets-slack-import-sql-2-250-115" rel="noopener">Ryuslog</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

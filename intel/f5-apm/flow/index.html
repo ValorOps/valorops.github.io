@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F5 BIG-IP APM CVE-2026-145717 attack flow · Dillan Valor Intel</title>
+  <meta name="description" content="A step-through of the F5 BIG-IP APM attacks: from one login link to a hidden administrator, and how to find what was left behind.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../favicon-256x256.png">
+  <link rel="preload" href="../../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../intel/intel.css?v=5">
+  <link rel="stylesheet" href="../../flow.css?v=1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../../projects.html">Projects</a><a href="../../../blog/index.html">Blog</a><a href="../../../intel/" class="alert" aria-current="page">Intel</a><a href="../../../honeypot/" class="hp">Honeypot</a><a href="../../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main>
+<div class="band fl-head"><div class="wrap">
+<p class="crumbs" style="padding-top:0"><a href="../../">Intel</a> / <a href="../">F5 BIG-IP APM</a> / Attack flow</p>
+<h1>F5 BIG-IP APM: two requests to a shell</h1>
+<p class="lede">The top row is the intrusion Lupovis recorded on its own sensor on 27 December. The bottom row covers what other attackers leave behind and how to close it.</p>
+<nav class="tabs" aria-label="F5 BIG-IP APM pages"><a class="lk" href=".././">Brief</a><a class="lk p" href="./" aria-current="page">Attack flow</a><a class="lk" href="../iocs/">Indicator tracker</a><a class="lk" href="../iocs.csv" download>Download CSV</a></nav>
+</div></div>
+
+<section class="band map"><div class="wrap">
+<div class="bar">
+<div class="phase" aria-hidden="true"><span><i></i>Route taken so far</span><span><i class="d"></i>Still ahead</span></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next step">Next</button>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="F5 BIG-IP APM attack route diagram"></svg></div>
+<div class="fl-legend" aria-live="polite">
+<span class="k" id="kk"></span><h3 id="kt"></h3><p id="kd"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Why patching isn't the end</h2>
+<p>The hotfix stops the crafted link. It leaves accounts, scripts and tunnels in place.</p><p>A device that blocks the attack may have been blocked by the attacker. Check who installed the fix.</p>
+</div>
+<div>
+<h2>Why few devices, big risk</h2>
+<p>Large scans found many F5 devices and almost none that could be confirmed as vulnerable, because the flaw needs the virtual desktop setup.</p><p>If you do have that setup, you are in the small group everyone is looking for.</p>
+</div>
+<div>
+<h2>What to do now</h2>
+<ul class="do">
+<li>Find APM servers with a VDI profile.</li>
+<li>List local users and iRules.</li>
+<li>Check the startup scripts.</li>
+<li>Install the hotfix for your build.</li>
+<li>If unsure, treat it as compromised.</li>
+</ul>
+</div>
+</div></section>
+
+<div class="band"><div class="wrap"><p class="src">Sources: F5 K000163963 (9 December 2026, updated 29 December) and Lupovis (28 December 2026). Steps 1 to 5 happened on a Lupovis sensor built to be attacked, not on a real company's device. Step 7 comes from F5.</p></div></div>
+
+</main>
+  <footer class="site">
+    <div class="wrap">
+      <span>Written for the techs who have to explain it. No exploit strings or payloads.</span>
+      <span class="f-links"><a href="../../../intel/">Intel hub</a><a href="../../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="steps.js?v=1" defer></script>
+  <script src="../../flow.js?v=1" defer></script>
+  <script src="../../../assets/site.js?v=3" defer></script>
+</body>
+</html>
