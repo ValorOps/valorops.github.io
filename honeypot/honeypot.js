@@ -167,7 +167,7 @@ function sessions() {
     const steps = grp.slice(-5), e = a[0], more = grp.slice(0, -5).reduce((s, g) => s + g.n, 0);
     return `<article class="card sess"><div class="who"><span class="ip">${esc(defang(e.src))}</span><span class="tag k-${a.some(x => x.kind === 'exploit') ? 'exploit' : 'probe'}">${esc(CAMP[e.campaign].name)}</span></div><div class="asn">${esc(where(e))} · ${a.length} request${a.length > 1 ? 's' : ''}</div>
     <ol data-sess="${i}">${more > 0 ? `<li class="on more" style="--c:var(--line-2)">… ${more} earlier request${more > 1 ? 's' : ''}</li>` : ''}${steps.map(({e:x, n, last}) => `<li style="--c:${KC[x.kind]}"><b>${KL[x.kind]}${n > 1 ? ' ×' + n : ''}</b> · ${stamp(x.t)}${n > 1 && stamp(last.t) !== stamp(x.t) ? ' to ' + stamp(last.t) : ''}<br><code>${esc(x.req.length > 140 ? x.req.slice(0, 140) + '…' : x.req)}</code></li>`).join('')}</ol>
-    <button class="btn" type="button" data-replay="${i}">▶ Replay this attacker</button></article>`;
+    <button class="btn" type="button" data-replay="${i}">▶ Play the timeline</button></article>`;
   }).join('');
   for (let i = 0; i < best.length; i++) replaySess(i, true);
 }
