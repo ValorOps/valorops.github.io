@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperCut NG/MF zero-days brief · Dillan Valor Intel</title>
+  <meta name="description" content="Attackers chained unpatched flaws in PaperCut NG and MF to run code on print servers, and a Monero crew followed a day after the warning. Who is affected, what to install and what to look for.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / PaperCut</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>PaperCut: the print server <em>was the way in.</em></h1>
+<p class="lede">Attackers chained up to four flaws in PaperCut NG and MF to run code on internet-facing print servers before a fix existed. PaperCut shipped fixes late on 28 December UTC. A Monero mining crew was already using its own PaperCut route by Christmas Day.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-160619<br>CVE-2026-160620<br>and five more</div></div><div class="fact"><div class="k">Top CVSS 4.0</div><div class="v red">9.2</div></div><div class="fact"><div class="k">Fixed in</div><div class="v" style="font-size:16px">26.0.8 and 25.0.15</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Due 2 Jan</div></div>
+</div>
+<nav class="tabs" aria-label="PaperCut pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>PaperCut NG and MF run on a server and track printing, copying and scanning for schools, councils and companies. <a href="https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/" rel="noopener">PaperCut's 29 December bulletin</a> fixes seven flaws and confirms that combining several of them lets an attacker run code on the Application Server.</p>
+<ul>
+<li><strong>CVE-2026-160619 (9.2)</strong> runs attacker code through unsafe Java deserialization, with no login, if the attacker can also write a file to a sensitive location.</li>
+<li><strong>CVE-2026-160620 (9.2)</strong> lets someone register a lookalike username and receive the real administrator's rights.</li>
+<li><strong>CVE-2026-160621 (7.5)</strong> lets unapproved card number scripts run on servers first installed before version 22.1.1.</li>
+<li><strong>Four more</strong> expose settings, change configuration, guess Release Station tokens or write files: CVE-2026-160616, CVE-2026-160617, CVE-2026-150054 and CVE-2026-160618.</li>
+</ul>
+<p>PaperCut says attacks chained up to four of these. It has not said which four.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>Every version of PaperCut NG and MF</strong> on Windows, Linux and macOS before 26.0.8 or 25.0.15.</li>
+<li><strong>24.x and older get no fix on their own branch.</strong> The way out is 26.0.8.</li>
+<li><strong>Not affected by this bulletin:</strong> PaperCut Hive, PaperCut Pocket, Mobility Print and Print Deploy.</li>
+</ul>
+<p class="callout">Servers reachable from the internet are the ones being hit. PaperCut recommends not exposing the Application Server at all.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>Two things are going on. PaperCut describes a small number of targeted attacks on internet-facing servers before the fix, using complex exploit chains it calls AI-generated in its <a href="https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/" rel="noopener">24 December notice</a>. As of 30 December it had not confirmed a later wave.</p>
+<p><a href="https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s" rel="noopener">Lupovis</a> tells a different story about what came next. It obtained files and logs from the server of a Monero mining crew and found a PaperCut route running from 25 December at 18:09 UTC, three days before the fix. One of its own PaperCut sensors was hit by the same crew on 29 December. The same crew added a <a href="../halopsa/">HaloPSA</a> route the day after that exploit went public.</p>
+<p>The crew's miner freezes itself when the server gets busy, so the owner sees a load spike that goes away rather than a machine stuck at 100%.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Take it off the internet.</strong> Block inbound access, including through reverse proxies, before anything else.</li>
+<li><strong>Check before you change.</strong> Look for the signs in the <a href="iocs/">tracker</a>: accounts that mimic an admin, scan actions or Site Servers you did not add, jar files in <code>server/lib-ext</code> and a missing or shortened <code>server.log</code>.</li>
+<li><strong>Install 26.0.8 or 25.0.15.</strong> Upgrade the Application Server and all Site Servers together, and secondary print servers as well. Read the <a href="https://www.papercut.com/kb/Main/26-0-8-upgrade-checklist/" rel="noopener">upgrade checklist</a> first. Separate Release Stations stop connecting unless the hardening steps from the <a href="https://www.papercut.com/kb/Main/security-bulletin-dec-2026/" rel="noopener">10 December bulletin</a> are done.</li>
+<li><strong>Review scripts and printers.</strong> Check the approved card number scripts, and any printer registered since 24 December that you do not know.</li>
+<li><strong>If you find anything, rebuild.</strong> PaperCut's advice is to secure the current backups, wipe the server and restore a clean backup from before the suspicious activity. Change the credentials the server held.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why patching isn't the end</h2>
+<p>The update closes the flaws. It does not remove an account, a plug-in or a miner that is already there. Lupovis points out that a server that ran this crew's script could have run anything, so treat a miner as proof of a full break-in and not as a nuisance.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>10 Dec 2026</b>PaperCut publishes an earlier security bulletin, which includes the Release Station flaw CVE-2026-94182.</li>
+<li><b>24 Dec 2026</b>PaperCut warns of attacks on unpatched flaws and asks customers to restrict access.</li>
+<li><b>25 Dec 2026</b>The mining crew's first PaperCut victim fetches its config at 18:09 UTC.</li>
+<li><b>28 Dec 2026</b>26.0.8 and 25.0.15 are released at 23:00 UTC.</li>
+<li><b>29 Dec 2026</b>Lupovis publishes the crew's files and infrastructure.</li>
+<li><b>30 Dec 2026</b>CISA adds four PaperCut flaws to KEV. CVE-2026-160619 and CVE-2026-94182 are due 2 January, the other two 13 January.</li>
+<li><b>2 Jan 2027</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://www.papercut.com/products/upgrade/" rel="noopener">PaperCut: downloads</a></li>
+<li><a href="https://www.papercut.com/kb/Main/26-0-8-upgrade-checklist/" rel="noopener">PaperCut: 26.0.8 upgrade checklist</a></li>
+<li><a href="https://www.papercut.com/kb/Main/AppServerSecurityHardening/" rel="noopener">PaperCut: server hardening</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/" rel="noopener">PaperCut bulletin, 29 December</a></li>
+<li><a href="https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/" rel="noopener">PaperCut advance notice, 24 December</a></li>
+<li><a href="https://www.papercut.com/kb/Main/security-bulletin-dec-2026/" rel="noopener">PaperCut bulletin, 10 December</a></li>
+<li><a href="https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s" rel="noopener">Lupovis</a></li>
+<li><a href="https://www.esentire.com/security-advisories/update-papercut-ng-mf-zero-day-vulnerabilities-exploited-in-ai-assisted-attacks" rel="noopener">eSentire</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

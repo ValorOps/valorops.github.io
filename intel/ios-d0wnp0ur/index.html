@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS 27 Safari CVE-2026-132519 (d0wnp0ur) brief · Dillan Valor Intel</title>
+  <meta name="description" content="Attackers put a public Safari exploit for iOS 27 on live websites within about 14 hours. Which iPhones are at risk, what the d0wnp0ur kit can really do so far and what to update.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / iOS 27 Safari</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>iOS 27 Safari: visiting a page <em>can be enough.</em></h1>
+<p class="lede">d0wnp0ur is an exploit kit aimed at iPhones on iOS 27.0 to 27.2.1. Attackers took a public Safari exploit and had it on live websites about 14 hours later. It is unreliable for now, but there is nothing to tap or download. Updating to 27.3.1 or later closes it.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-132519</div></div><div class="fact"><div class="k">CVSS 3.1</div><div class="v red">8.8</div></div><div class="fact"><div class="k">Update to</div><div class="v" style="font-size:16px">iOS 27.3.1 or later<br>iPadOS 26.7.4</div></div><div class="fact"><div class="k">Targets</div><div class="v" style="font-size:16px">iOS 27.0 to 27.2.1</div></div>
+</div>
+<nav class="tabs" aria-label="iOS 27 Safari pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>CVE-2026-132519 is a memory flaw in WebKit, the engine behind Safari. A crafted web page can use it to run code inside the browser. <a href="https://support.apple.com/en-us/150141" rel="noopener">Apple</a> fixed it in iOS 27.3 on 14 December.</p>
+<p>On 27 December a researcher published a working exploit. <a href="https://blog.report-uri.com/discovering-d0wnp0ur-a-new-ios-27-exploit-kit-in-the-wild/" rel="noopener">Report URI</a> found attackers using it the next morning, and <a href="https://www.iverify.com/blog/attackers-build-d0wnp0ur-ios-27-exploit-kit" rel="noopener">iVerify</a> analyzed the kit. They named it d0wnp0ur. It pairs the Safari flaw with a second one, <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-113897" rel="noopener">CVE-2026-113897</a>, to try to read files outside the browser.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<ul>
+<li><strong>Targeted now:</strong> iPhones on iOS 27.0, 27.0.1, 27.2 and 27.2.1.</li>
+<li><strong>iPads:</strong> version 27 needs 27.3.1 or later. iPads that stay on iPadOS 26 need 26.7.4 or later.</li>
+<li><strong>Also fixed by Apple:</strong> Safari 27.3, macOS 27.3 and visionOS 27.3. The reports describe a kit built for iPhones, but update these too.</li>
+</ul>
+<p class="callout">Automatic updates can take weeks to reach a phone. Open Settings, General, Software Update and check by hand.</p>
+</section>
+
+<section>
+<h2>What it can do so far</h2>
+<p>The kit is half built, and the attackers are testing it on real visitors. In iVerify's tests it read one harmless system file and uploaded it in 3 of 21 tries on a virtual iPhone. It also worked on a real iPhone 17 Pro.</p>
+<p>The code goes after Safari cookies, browsing history, saved passwords and copied text. iVerify has not seen it succeed at any of those. With a small change of its own, iVerify did get Safari cookies out of a test phone, so the attackers are close. A stolen session cookie can open an account without a password or a second factor.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>iVerify believes with moderate confidence that the attackers speak Turkish. Comments in the code are in Turkish and many of the sites loading the kit are Turkish-language streaming sites. So far it has been seen on a small number of sites, and some of those may have been hacked.</p>
+<p>The attackers changed the kit at least 449 times by the evening of 30 December. iVerify is not publishing the domains, so that nobody else can download and reuse the kit.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Update every iPhone and iPad on version 27</strong> to 27.3.1 or later, including personal phones that open work email.</li>
+<li><strong>Find the ones that lag.</strong> Use device management to list phones on 27.0 to 27.2.1 and limit their access until they update.</li>
+<li><strong>If a phone may have been exposed,</strong> take a forensic scan before you update or erase it. Then end its active sessions. A new password alone does not stop a stolen cookie.</li>
+<li><strong>Turn on Lockdown Mode</strong> for people at higher risk.</li>
+<li><strong>If you run a website,</strong> review every third-party script, remove what you do not need and use a Content Security Policy to limit where scripts load from.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why this one matters</h2>
+<p>The fix was two weeks old when the attack began. That used to be fast enough for phones. Here the gap between a public exploit and live attacks was about 14 hours. The kit still fails most of the time, but the attackers are improving it in public, and the pieces are free for others to copy.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>14 Dec 2026</b>Apple lists the fix for CVE-2026-132519 in iOS 27.3.</li>
+<li><b>17 Dec 2026</b>The matching WebKit code change becomes public.</li>
+<li><b>27 Dec 2026</b>A working exploit is published at 21:03.</li>
+<li><b>28 Dec 2026</b>d0wnp0ur is seen on live websites at 11:17.</li>
+<li><b>30 Dec 2026</b>At least 449 changes to the kit in under three days.</li>
+<li><b>31 Dec 2026</b>iVerify and Report URI publish their findings.</li>
+<li><b>2 Jan 2027</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://support.apple.com/en-us/150141" rel="noopener">Apple: iOS 27.3 fixes</a></li>
+<li><a href="https://support.apple.com/en-us/150142" rel="noopener">Apple: iPadOS 26.7.4 fixes</a></li>
+<li><a href="https://www.iverify.com/blog/attackers-build-d0wnp0ur-ios-27-exploit-kit" rel="noopener">iVerify: detection rule</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://www.iverify.com/blog/attackers-build-d0wnp0ur-ios-27-exploit-kit" rel="noopener">iVerify</a></li>
+<li><a href="https://blog.report-uri.com/discovering-d0wnp0ur-a-new-ios-27-exploit-kit-in-the-wild/" rel="noopener">Report URI</a></li>
+<li><a href="https://support.apple.com/en-us/150141" rel="noopener">Apple: iOS 27.3</a></li>
+<li><a href="https://support.apple.com/en-us/150142" rel="noopener">Apple: iPadOS 26.7.4</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-132519" rel="noopener">NVD: CVE-2026-132519</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-113897" rel="noopener">NVD: CVE-2026-113897</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

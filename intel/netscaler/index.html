@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citrix NetScaler CVE-2026-19490 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-19490 hands out NetScaler sessions with no login. One operator took 94 in eight seconds on 24 December. Who is affected, which builds to run and why patching does not end a stolen session.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / Citrix NetScaler</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>NetScaler: 94 sessions <em>in eight seconds.</em></h1>
+<p class="lede">A flaw in how Citrix NetScaler handles single sign-on gives a stranger a valid session without a login. The fix came out in August. On 24 December one operator tested 9,337 gateways and walked away with sessions on 94, and the list of weak gateways has since been downloaded by others.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-19490</div></div><div class="fact"><div class="k">CVSS 4.0</div><div class="v red">9.3</div></div><div class="fact"><div class="k">Run at least</div><div class="v" style="font-size:16px">14.1-73.64<br>13.1-64.43</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Was due 12 Sep</div></div>
+</div>
+<nav class="tabs" aria-label="Citrix NetScaler pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>NetScaler ADC and Gateway sit at the edge of a network and let staff log in to apps, desktops and VPN. CVE-2026-19490 is in the code that handles SAML, the standard behind most single sign-on.</p>
+<p>When a check fails, an unpatched device uses the wrong value to decide what to do next. <a href="https://bishopfox.com/blog/mind-the-config-detecting-and-weaponizing-netscaler-cve-2026-19490" rel="noopener">Bishop Fox</a> showed that an attacker controls that value. Pick the right one and the device acts as if the login had worked and hands out a session. The session always belongs to a user named <code>anonymous</code>. What it can reach depends on how the gateway is set up.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<p>Customer-managed NetScaler ADC and Gateway set up as a Gateway or an AAA virtual server:</p>
+<ul>
+<li><strong>14.1 before 14.1-73.32</strong> and <strong>13.1 before 13.1-63.21</strong>.</li>
+<li><strong>14.1 FIPS before 14.1-73.32</strong> and <strong>13.1 FIPS and NDcPP before 13.1-37.277</strong>.</li>
+<li><strong>12.1 and 13.0, all builds.</strong> There is no fix for these.</li>
+</ul>
+<p>From 14.1-43.56, 14.1-66.68 FIPS and 13.1-61.28 on, the device is only exposed if a SAML action is set up too. Older builds are exposed without one.</p>
+<p class="callout">Don't stop at the August builds. Citrix raised the minimum on 10 December for other flaws: 14.1-73.64, 13.1-64.43, or 13.1-37.296 for FIPS and NDcPP.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p><a href="https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/" rel="noopener">SOCRadar</a> found an operator's working folder open on the internet and rebuilt the attack from it. On 24 December the operator scanned 9,337 gateways in 69 countries. Of those, 98 tested as vulnerable and 94 gave up a session in a run that took eight seconds. 81 reached the page where staff open their apps.</p>
+<p>The operator then tried to get full control of six gateways through a second flaw, CVE-2026-88771. The payload was broken and no callback was logged. SOCRadar found no sign of data theft in the files. It thinks an AI agent did part of the work, with medium confidence. The figures come from the operator's own files and no victim has confirmed them.</p>
+<p>It did not start there. <a href="https://previdian.com/CVE-2026-19490" rel="noopener">Previdian</a> has recorded attempts on its sensors since 3 September. And at least 34 other addresses downloaded the list of weak gateways or the results from 25 December on.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Check your build,</strong> including both halves of a high availability pair. Bishop Fox has a <a href="https://github.com/BishopFox/CVE-2026-19490-check" rel="noopener">safe check</a> that tells patched from unpatched without creating a session.</li>
+<li><strong>Save logs off the device.</strong> A device under attack can rotate its own logs away.</li>
+<li><strong>Upgrade</strong> to the <a href="https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390" rel="noopener">December minimum builds</a> or newer.</li>
+<li><strong>End every session after the upgrade.</strong> A patch does not cancel a session that was already issued.</li>
+<li><strong>Look for a break-in.</strong> Search for logins by <code>anonymous</code> in clientless mode and for the forged crash lines in the <a href="iocs/">tracker</a>.</li>
+<li><strong>Check one setting.</strong> Keep <code>defaultAuthorizationAction</code> on DENY. It limits what a stolen session can reach, but it is not a fix.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why patching isn't the end</h2>
+<p>Sessions handed out before the upgrade keep working until you end them. Other attackers have also used newer NetScaler flaws since September to plant files that survive an upgrade. If your gateway was unpatched on 24 December, SOCRadar's advice is to assume that others know about it.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>19 Aug 2026</b>Citrix publishes the fix in CTX696939.</li>
+<li><b>2 Sep 2026</b>A public exploit appears. Previdian records the first attempts a day later.</li>
+<li><b>9 Sep 2026</b>CISA adds the flaw to KEV, due 12 September.</li>
+<li><b>10 Dec 2026</b>Citrix raises the minimum builds in CTX697390.</li>
+<li><b>24 Dec 2026</b>One operator takes sessions on 94 gateways.</li>
+<li><b>25 Dec 2026</b>Others start downloading the operator's list at 02:03 UTC.</li>
+<li><b>29 Dec 2026</b>SOCRadar publishes its analysis.</li>
+<li><b>2 Jan 2027</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390" rel="noopener">Citrix CTX697390: current builds</a></li>
+<li><a href="https://support.citrix.com/external/article/CTX696939/netscaler-adc-and-netscaler-gateway-secu.html" rel="noopener">Citrix CTX696939: this flaw</a></li>
+<li><a href="https://github.com/BishopFox/CVE-2026-19490-check" rel="noopener">Bishop Fox safe check</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://support.citrix.com/external/article/CTX696939/netscaler-adc-and-netscaler-gateway-secu.html" rel="noopener">Citrix CTX696939</a></li>
+<li><a href="https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/" rel="noopener">SOCRadar</a></li>
+<li><a href="https://bishopfox.com/blog/mind-the-config-detecting-and-weaponizing-netscaler-cve-2026-19490" rel="noopener">Bishop Fox</a></li>
+<li><a href="https://blog.ostorlab.co/citrix-netscaler-auth-bypass-cve-2026-19490.html" rel="noopener">Ostorlab</a></li>
+<li><a href="https://previdian.com/CVE-2026-19490" rel="noopener">Previdian</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>

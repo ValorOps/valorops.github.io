@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F5 BIG-IP APM CVE-2026-145717 brief · Dillan Valor Intel</title>
+  <meta name="description" content="CVE-2026-145717 lets anyone run code on F5 BIG-IP APM devices that publish virtual desktops. Some intruders patch the hole behind them. Who is affected, what to install and how to look for a break-in.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+  <link rel="shortcut icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-256x256.png">
+  <link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../intel/intel.css?v=5">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div><div class="grain"></div></div>
+  <div class="mesh" aria-hidden="true"><canvas></canvas></div>
+  <header class="site">
+    <div class="wrap">
+      <a href="../../index.html" class="brand" aria-label="Dillan Valor, home"><span class="logo">DILLAN <span>VALOR</span></span><img src="../../assets/dolphins-mark.png" alt="" class="brand-mark" width="67" height="22"></a>
+      <nav aria-label="Main navigation"><a href="../../projects.html">Projects</a><a href="../../blog/index.html">Blog</a><a href="../../intel/" class="alert" aria-current="page">Intel</a><a href="../../honeypot/" class="hp">Honeypot</a><a href="../../experience.html">Experience</a></nav>
+    </div>
+  </header>
+<main class="wrap">
+<p class="crumbs"><a href="../">Intel</a> / F5 BIG-IP APM</p>
+<div class="brief-hero">
+<div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="chip active"><span class="dot" aria-hidden="true"></span>Active: exploited in the wild, patch available</span>
+<h1>F5 BIG-IP APM: the intruder <em>locks the door behind them.</em></h1>
+<p class="lede">One request with no login runs code on BIG-IP devices that publish virtual desktops. In late December it was used to add a hidden administrator and open a shell within three seconds. One intruder even installs a fix after getting in, so a blocked test does not mean a clean device.</p>
+<div class="facts">
+<div class="fact"><div class="k">CVE</div><div class="v" style="font-size:16px">CVE-2026-145717</div></div><div class="fact"><div class="k">CVSS 3.1</div><div class="v red">9.8</div></div><div class="fact"><div class="k">Fixed in</div><div class="v" style="font-size:16px">21.1.1, or the F5<br>hotfix for your build</div></div><div class="fact"><div class="k">CISA KEV</div><div class="v red">Was due 12 Dec</div></div>
+</div>
+<nav class="tabs" aria-label="F5 BIG-IP APM pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+</div>
+</main>
+
+<div class="wrap doc">
+<article>
+<section>
+<h2>What it is</h2>
+<p>F5 BIG-IP Access Policy Manager (APM) is the part of BIG-IP that handles remote access. One of its jobs is publishing virtual desktops such as VMware View. CVE-2026-145717 is in that piece. It takes a value from a login link and, by mistake, treats it as code.</p>
+<p><a href="https://my.f5.com/manage/s/article/K000163963" rel="noopener">F5's advisory</a> says a stranger can make the traffic engine run their code with no login. F5 describes it as a data plane issue with no control plane exposure. <a href="https://www.lupovis.io/blog/f5-bigip-cve-2026-145717-self-patching-intruders" rel="noopener">Lupovis</a> then recorded an attacker going from that first step to a new administrator account and a system shell.</p>
+</section>
+
+<section>
+<h2>Who is affected</h2>
+<p>Two things must both be true. APM is provisioned, and a virtual server has a VDI profile.</p>
+<ul>
+<li><strong>21.1.0</strong>, fixed in 21.1.1 or a hotfix.</li>
+<li><strong>17.5.0 to 17.5.1 and 17.1.0 to 17.1.3</strong>, fixed by engineering hotfix.</li>
+<li><strong>Not affected:</strong> other BIG-IP modules, BIG-IQ, F5OS and NGINX.</li>
+</ul>
+<p class="callout">The hotfix is tied to your exact build. Use F5's table in K000164487 to choose it, and do not rely on the main version number alone.</p>
+</section>
+
+<section>
+<h2>Who is exploiting it</h2>
+<p>F5 said on 9 December that the flaw had been exploited. Lupovis watched its own sensors and obtained files from several attackers' servers. It describes very different groups:</p>
+<ul>
+<li><strong>A hands-on attacker</strong> who on 27 December created an admin named <code>LdapServiceSSO</code> and opened a shell in two requests.</li>
+<li><strong>A self-patching intruder</strong> whose script blocks the flaw after using it. That keeps rivals out and makes the device look healthy.</li>
+<li><strong>A ransomware crew</strong> and a US-wide scan that found 1,119 likely F5 devices and confirmed none as vulnerable.</li>
+<li><strong>An AI agent</strong> that ran for three days without getting a shell, by its own records.</li>
+</ul>
+<p>Lupovis reads this as a small set of exposed devices with a serious risk for each of them.</p>
+</section>
+
+<section>
+<h2>What to do first</h2>
+<ol>
+<li><strong>Check whether you are exposed.</strong> Look for APM virtual servers with a VDI profile.</li>
+<li><strong>Look for a break-in before you patch.</strong> List local users, iRules and the files in <code>/etc/bigstart/scripts/</code>. An iRule named <code>CVE-2026-145717-SAMLart-block</code> that you did not install means someone was there first. The full list is in the <a href="iocs/">tracker</a>.</li>
+<li><strong>Install the fix.</strong> Use 21.1.1 or the <a href="https://my.f5.com/manage/s/article/K000164487" rel="noopener">hotfix for your build</a>.</li>
+<li><strong>If you can't patch yet,</strong> ask F5 Support for its iRule, or remove the VDI profile from the virtual server.</li>
+<li><strong>If you are unsure, treat it as compromised.</strong> F5 says you can't prove a device is clean. Follow <a href="https://my.f5.com/manage/s/article/K11438344" rel="noopener">K11438344</a>.</li>
+</ol>
+</section>
+
+<section>
+<h2>Why patching isn't the end</h2>
+<p>The fix stops new attacks. It does not remove an admin account, a changed startup script or a tunnel. Any device that was reachable and unpatched after 9 December deserves a check, even if it now blocks the attack.</p>
+</section>
+
+<section>
+<h2>Timeline</h2>
+<ul class="timeline">
+<li><b>9 Dec 2026</b>F5 publishes the advisory and hotfixes and says the flaw has been exploited. CISA adds it to KEV, due 12 December.</li>
+<li><b>10 Dec 2026</b>First probe on a Lupovis sensor.</li>
+<li><b>15 Dec 2026</b>A ready-made attack toolkit shows up, and later drops a second program.</li>
+<li><b>17 Dec 2026</b>F5 updates its list of signs to look for.</li>
+<li><b>27 Dec 2026</b>An attacker creates an admin account and a shell in three seconds.</li>
+<li><b>2 Jan 2027</b>ValorOps tracker published.</li>
+</ul>
+</section>
+
+</article>
+
+<aside class="side">
+<div class="box">
+<h3>On this campaign</h3>
+<ul>
+<li><a href="flow/">Attack flow, step by step</a></li>
+<li><a href="iocs/">Indicator and detection tracker</a></li>
+<li><a href="iocs.csv" download>All indicators as CSV</a></li>
+<li><a href="data.json">All indicators as JSON</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Patch and verify</h3>
+<ul>
+<li><a href="https://my.f5.com/manage/s/article/K000164487" rel="noopener">F5 K000164487: pick the right hotfix</a></li>
+<li><a href="https://my.f5.com/manage/s/article/K11438344" rel="noopener">F5 K11438344: suspected compromise</a></li>
+<li><a href="https://my.f5.com/manage/s/downloads" rel="noopener">MyF5 downloads</a></li>
+</ul>
+</div>
+<div class="box">
+<h3>Sources</h3>
+<ul class="note">
+<li><a href="https://my.f5.com/manage/s/article/K000163963" rel="noopener">F5 K000163963</a></li>
+<li><a href="https://my.f5.com/manage/s/article/K000164487" rel="noopener">F5 K000164487</a></li>
+<li><a href="https://www.lupovis.io/blog/f5-bigip-cve-2026-145717-self-patching-intruders" rel="noopener">Lupovis</a></li>
+<li><a href="https://censys.com/advisory/cve-2026-145717" rel="noopener">Censys</a></li>
+<li><a href="https://cert.europa.eu/publications/security-advisories/2026-025" rel="noopener">CERT-EU 2026-025</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a></li>
+</ul>
+</div>
+</aside>
+</div>
+  <footer class="site">
+    <div class="wrap">
+      <span>Sources are linked on each page.</span>
+      <span class="f-links"><a href="../../intel/">Intel hub</a><a href="../../blog/index.html">Blog</a><a href="https://github.com/ValorOps">GitHub</a><a href="https://discord.gg/9KfYVspwxW">Discord</a><a href="mailto:dillan@valorops.dev">dillan@valorops.dev</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/site.js?v=3" defer></script>
+</body>
+</html>
