@@ -35,7 +35,7 @@
 <div class="fact"><div class="k">CISA KEV</div><div class="v">Added 9 Dec</div></div>
 </div>
 <nav class="tabs" aria-label="NemesIIS pages"><a class="lk p" href="./" aria-current="page">Brief</a><a class="lk" href="flow/">Attack flow</a><a class="lk" href="iocs/">Indicator tracker</a><a class="lk" href="../../honeypot/">Honeypot sensor</a><a class="lk" href="iocs.csv" download>Download CSV</a></nav>
-<p class="meta"><span>Updated <b>1 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
+<p class="meta"><span>Updated <b>2 Jan 2027</b></span><span>Read time <b>4 min</b></span></p>
 </div>
 </main>
 
@@ -70,7 +70,7 @@
 <li><strong>From web server to domain controller.</strong> Lupovis read the files of an operator that reached SYSTEM on 54 servers through NemesIIS. Six were domain controllers, and its tools pulled every password hash from them. Look for a domain account named <code>svcprobe1</code> and a scheduled task named <code>chp</code>.</li>
 <li><strong>An AI agent farm.</strong> A Russian-language crew runs up to 60 AI agents and only counts a network as finished once it fully controls the domain. By 11 December it had queued 139 networks through NemesIIS and finished two.</li>
 <li><strong>Ransomware in under a minute.</strong> ThreatDown logged a server hit on 10 December where Weaxor ransomware ran 57 seconds after the first attack packet.</li>
-<li><strong>A mining worm that turned into ransomware.</strong> The GUNLIB worm spreads through NemesIIS and mines Monero. On 22 December it started to carry ransomware. Cyfar found that the first six builds fail, so the original files are still there next to small <code>.xmr</code> files. A build from 25 December encrypts for real, and newer ones use <code>.HappyQQ</code>. Do not run its own unlock. CGSEC showed that locked files can sometimes be saved: copy <code>C:\Windows\Temp\payload\ransom.key</code> before any cleanup, and keep web logs that show requests starting with <code>/RKEY-</code>.</li>
+<li><strong>A mining worm that turned into ransomware.</strong> The GUNLIB worm spreads through NemesIIS and mines Monero. On 22 December it started to carry ransomware. Cyfar found that the first six builds fail, so the original files are still there next to small <code>.xmr</code> files. A build from 25 December encrypts for real, and newer ones use <code>.HappyQQ</code>. Do not run its own unlock. CGSEC showed that locked files can sometimes be saved: copy <code>C:\Windows\Temp\payload\ransom.key</code> before any cleanup, and keep web logs that show requests starting with <code>/RKEY-</code>. Builds from 30 and 31 December also copy themselves to other servers over Windows file shares, CGSEC says.</li>
 <li><strong>Ransomware with a recovered key.</strong> Files ending in <code>.nmss</code> may be recoverable without paying. Divert got the attacker's private key from an exposed server and asks owners to write to hello@divert.cloud with proof of ownership.</li>
 <li><strong>Exchange servers through Outlook on the web.</strong> CIS saw US state and local governments hit from 9 to 11 December. It reports attackers using the Exchange pages <code>popout.aspx</code> and <code>signout.aspx</code>, and reading machine keys from an Exchange server between 11 and 16 December.</li>
 <li><strong>A self-spreading worm.</strong> ESET found NemesIIS Autohunt on 14 December. It picks a country, scans a random /16 block on ports 80 and 443 for IIS, exploits what it finds, and pulls down <code>iis.exe</code>, a downloader for more malware. Its messages are in Simplified Chinese. The download and callback hosts are in the indicator tracker.</li>
@@ -153,6 +153,8 @@
 <li><b>1 Jan 2027</b>Tencent says its cloud firewall blocked about 17.9 million NemesIIS requests from about 30,000 source IPs between 9 and 22 December. Attacks were still running on 24 December.</li>
 <li><b>1 Jan 2027</b>Tracker updated to 2469 indicators. Added the GUNLIB worm and its ransomware (Cyfar and CGSEC), newer files and domains from the operator behind the Autohunt worm (CGSEC), and the .nmss ransomware, its miner and a list of linked servers from Divert.</li>
 <li><b>1 Jan 2027</b>New to the brief: GUNLIB, file recovery for .nmss victims, and the Exchange route CIS reported.</li>
+<li><b>2 Jan 2027</b>GreyNoise now counts 27,245 IPs probing for or exploiting NemesIIS, and about 15 million exploit sessions since disclosure. It has logged 607 intrusions on its own IIS servers.</li>
+<li><b>2 Jan 2027</b>Tracker updated to 2512 indicators. Added file paths and web requests that CGSEC read from the code of the newest GUNLIB builds.</li>
 </ul>
 </section>
 </article>

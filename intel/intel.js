@@ -1,7 +1,7 @@
 (() => {
   const CAMPAIGNS = [{
     slug: 'nemesiis', short: 'NemesIIS', title: 'NemesIIS and ARTEX', status: 'active',
-    cve: 'CVE-2026-142748', cvss: '9.8', updated: '1 Jan 2027', checked: '1 Jan 2027',
+    cve: 'CVE-2026-142748', cvss: '9.8', updated: '2 Jan 2027', checked: '2 Jan 2027',
     summary: 'Pre-auth code injection in ASP.NET on IIS, mass-exploited within hours of the 8 Dec patch. ARTEX agentic framework seen in follow-on activity.',
     tags: 'iis asp.net .net framework microsoft rce webshell machinekey viewstate artex agentic godpotato worm autohunt tdagent gunlib happyqq nmss ransomware',
     links: [['Brief', 'nemesiis/', true], ['Attack flow', 'nemesiis/flow/'], ['Indicator tracker', 'nemesiis/iocs/'], ['Honeypot sensor', '../honeypot/'], ['CSV', 'nemesiis/iocs.csv']]
@@ -55,7 +55,7 @@
     links: [['Brief', 'exchange-owa/', true], ['Attack flow', 'exchange-owa/flow/'], ['Indicator tracker', 'exchange-owa/iocs/'], ['Honeypot sensor', '../honeypot/?c=exchange-owa'], ['CSV', 'exchange-owa/iocs.csv']]
   }, {
     slug: 'vcenter', short: 'vCenter', title: 'VMware vCenter directory auth bypass', status: 'active',
-    cve: 'CVE-2026-123903', cvss: '9.8', updated: '31 Dec 2026', checked: '1 Jan 2027',
+    cve: 'CVE-2026-123903', cvss: '9.8', updated: '31 Dec 2026', checked: '2 Jan 2027',
     summary: 'A failed login to vCenter\'s directory service leaves the attacker with SSO admin rights. Exploited five days after the 24 Nov patch to plant a rogue admin and steal the SAML signing key. A third vCenter flaw, CVE-2026-149566, was listed as exploited on 30 Dec and needs a newer build.',
     tags: 'vmware broadcom vcenter vsphere vcf vmdir vmware directory service sso single sign-on ldap srp auth bypass golden saml sts svcmon service monitor vmsa-2026-0011 vmsa-2026-0012 cve-2026-123890 cve-2026-149566 hive pro ai-assisted kev esxi',
     links: [['Brief', 'vcenter/', true], ['Attack flow', 'vcenter/flow/'], ['Indicator tracker', 'vcenter/iocs/'], ['CSV', 'vcenter/iocs.csv']]
